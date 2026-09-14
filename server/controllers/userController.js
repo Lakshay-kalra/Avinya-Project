@@ -15,24 +15,24 @@ export function getUsers(req, res) {
     `;
 
     const params = [];
-    if (branch && branch !== 'all') {
+    if (branch && branch !== 'all' && branch !== 'undefined' && branch !== 'null') {
       query += ` AND LOWER(u.branch) LIKE LOWER(?)`;
-      params.push(`%${branch}%`);
+      params.push(`%${branch.trim()}%`);
     }
 
-    if (year && year !== 'all') {
+    if (year && year !== 'all' && year !== 'undefined' && year !== 'null') {
       query += ` AND LOWER(u.year) LIKE LOWER(?)`;
-      params.push(`%${year}%`);
+      params.push(`%${year.trim()}%`);
     }
 
-    if (search) {
-      query += ` AND (LOWER(u.name) LIKE LOWER(?) OR LOWER(u.student_id) LIKE LOWER(?) OR LOWER(u.skills) LIKE LOWER(?) OR LOWER(u.interests) LIKE LOWER(?))`;
-      const s = `%${search}%`;
-      params.push(s, s, s, s);
+    if (search && search !== 'undefined' && search !== 'null' && search.trim() !== '') {
+      query += ` AND (LOWER(u.name) LIKE LOWER(?) OR LOWER(u.student_id) LIKE LOWER(?) OR LOWER(u.skills) LIKE LOWER(?) OR LOWER(u.interests) LIKE LOWER(?) OR LOWER(u.bio) LIKE LOWER(?))`;
+      const s = `%${search.trim()}%`;
+      params.push(s, s, s, s, s);
     }
 
     query += ` ORDER BY u.id ASC LIMIT ?`;
-    params.push(parseInt(limit));
+    params.push(parseInt(limit) || 100);
 
     const users = db.prepare(query).all(...params).map(u => ({
       ...u,

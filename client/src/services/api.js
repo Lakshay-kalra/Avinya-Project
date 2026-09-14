@@ -12,7 +12,7 @@ export function setAuthToken(token) {
   }
 }
 
-async function request(endpoint, options = {}) {
+async function request(endpoint, options = {}, retries = 1) {
   const headers = {
     'Content-Type': 'application/json',
     ...(options.headers || {})
@@ -23,38 +23,68 @@ async function request(endpoint, options = {}) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE}${endpoint}`, {
-    ...options,
-    headers
-  });
+  try {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+      ...options,
+      headers
+    });
 
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.message || 'Something went wrong');
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      data = { success: false, message: response.statusText || 'Server communication error' };
+    }
+
+    // If transient proxy / server restart 503 error occurred, retry once after 200ms
+    if (response.status === 503 && retries > 0) {
+      await new Promise(r => setTimeout(r, 200));
+      return request(endpoint, options, retries - 1);
+    }
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Something went wrong');
+    }
+
+    return data;
+  } catch (err) {
+    if (retries > 0 && (err.name === 'TypeError' || err.message.includes('fetch'))) {
+      await new Promise(r => setTimeout(r, 200));
+      return request(endpoint, options, retries - 1);
+    }
+    throw err;
   }
+}
 
-  return data;
+function buildQuery(params = {}) {
+  const clean = {};
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== '' && v !== 'all') {
+      clean[k] = v;
+    }
+  }
+  const q = new URLSearchParams(clean).toString();
+  return q ? `?${q}` : '';
 }
 
 export const api = {
   // Auth
   register: (userData) => request('/auth/register', { method: 'POST', body: JSON.stringify(userData) }),
   login: (credentials) => request('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }),
+  sendOTP: (payload) => request('/auth/send-otp', { method: 'POST', body: JSON.stringify(payload) }),
+  verifyOTP: (payload) => request('/auth/verify-otp', { method: 'POST', body: JSON.stringify(payload) }),
+  forgotPassword: (payload) => request('/auth/forgot-password', { method: 'POST', body: JSON.stringify(payload) }),
+  resetPassword: (payload) => request('/auth/reset-password', { method: 'POST', body: JSON.stringify(payload) }),
+  logout: () => request('/auth/logout', { method: 'POST' }),
   getMe: () => request('/auth/me'),
 
   // Users & Profiles
-  getUsers: (params = {}) => {
-    const q = new URLSearchParams(params).toString();
-    return request(`/users?${q}`);
-  },
+  getUsers: (params = {}) => request(`/users${buildQuery(params)}`),
   getUserById: (id) => request(`/users/${id}`),
   updateProfile: (profileData) => request('/users/profile', { method: 'PUT', body: JSON.stringify(profileData) }),
 
   // Posts
-  getPosts: (params = {}) => {
-    const q = new URLSearchParams(params).toString();
-    return request(`/posts?${q}`);
-  },
+  getPosts: (params = {}) => request(`/posts${buildQuery(params)}`),
   createPost: (postData) => request('/posts', { method: 'POST', body: JSON.stringify(postData) }),
   deletePost: (id) => request(`/posts/${id}`, { method: 'DELETE' }),
   toggleLike: (id) => request(`/posts/${id}/like`, { method: 'POST' }),
@@ -63,33 +93,24 @@ export const api = {
   addComment: (id, content) => request(`/posts/${id}/comments`, { method: 'POST', body: JSON.stringify({ content }) }),
 
   // Clubs
-  getClubs: (params = {}) => {
-    const q = new URLSearchParams(params).toString();
-    return request(`/clubs?${q}`);
-  },
+  getClubs: (params = {}) => request(`/clubs${buildQuery(params)}`),
+  getFeaturedClubs: () => request('/clubs/featured'),
   getClubById: (id) => request(`/clubs/${id}`),
+  getClubEvents: (id) => request(`/clubs/${id}/events`),
   toggleClubJoin: (id) => request(`/clubs/${id}/join`, { method: 'POST' }),
 
   // Events
-  getEvents: (params = {}) => {
-    const q = new URLSearchParams(params).toString();
-    return request(`/events?${q}`);
-  },
+  getEvents: (params = {}) => request(`/events${buildQuery(params)}`),
+  getPastEvents: (params = {}) => request(`/events/past${buildQuery(params)}`),
   getEventById: (id) => request(`/events/${id}`),
   toggleRsvp: (id, status = 'attending') => request(`/events/${id}/rsvp`, { method: 'POST', body: JSON.stringify({ status }) }),
 
   // News
-  getNews: (params = {}) => {
-    const q = new URLSearchParams(params).toString();
-    return request(`/news?${q}`);
-  },
+  getNews: (params = {}) => request(`/news${buildQuery(params)}`),
   getNewsById: (id) => request(`/news/${id}`),
 
   // Food
-  getFoodVenues: (params = {}) => {
-    const q = new URLSearchParams(params).toString();
-    return request(`/food?${q}`);
-  },
+  getFoodVenues: (params = {}) => request(`/food${buildQuery(params)}`),
 
   // Reels
   getReels: () => request('/reels'),

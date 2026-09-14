@@ -10,7 +10,7 @@ export default function Avatar({ src, name = 'User', size = 42, isOnline = false
         .slice(0, 2)
     : 'UC';
 
-  const defaultAvatar = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name || 'User')}&backgroundColor=141a27,192131,e50914&textColor=ffffff`;
+  const defaultAvatar = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name || 'User')}&backgroundColor=121b17,1d3028,57492f&textColor=edf0ef`;
 
   return (
     <div className={`avatar-wrapper ${className}`} style={{ width: size, height: size }}>

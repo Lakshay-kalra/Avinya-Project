@@ -112,16 +112,43 @@ export function initDatabase() {
       email TEXT UNIQUE NOT NULL,
       password_hash TEXT NOT NULL,
       student_id TEXT UNIQUE NOT NULL,
+      roll_number TEXT,
+      personal_email TEXT,
+      phone_number TEXT,
       branch TEXT NOT NULL,
       year TEXT NOT NULL,
+      semester TEXT,
       bio TEXT,
       avatar TEXT,
       cover_image TEXT,
       skills TEXT DEFAULT '[]',
       interests TEXT DEFAULT '[]',
       role TEXT DEFAULT 'student',
+      email_verified INTEGER DEFAULT 1,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS email_verifications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER,
+      email TEXT NOT NULL,
+      otp_hash TEXT NOT NULL,
+      expires_at DATETIME NOT NULL,
+      attempts INTEGER DEFAULT 0,
+      verified_at DATETIME,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS sessions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      refresh_token_hash TEXT,
+      device_info TEXT,
+      ip_address TEXT,
+      expires_at DATETIME,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
     CREATE TABLE IF NOT EXISTS posts (
@@ -181,6 +208,7 @@ export function initDatabase() {
     CREATE TABLE IF NOT EXISTS clubs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
+      tagline TEXT,
       description TEXT NOT NULL,
       category TEXT NOT NULL,
       logo TEXT,
@@ -188,6 +216,7 @@ export function initDatabase() {
       meeting_time TEXT,
       location TEXT,
       member_count INTEGER DEFAULT 1,
+      is_featured INTEGER DEFAULT 0,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
@@ -204,6 +233,7 @@ export function initDatabase() {
 
     CREATE TABLE IF NOT EXISTS events (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      club_id INTEGER,
       title TEXT NOT NULL,
       description TEXT NOT NULL,
       image TEXT,
@@ -214,7 +244,9 @@ export function initDatabase() {
       organizer_name TEXT,
       organizer_id INTEGER,
       is_featured INTEGER DEFAULT 0,
+      is_past INTEGER DEFAULT 0,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (club_id) REFERENCES clubs(id) ON DELETE SET NULL,
       FOREIGN KEY (organizer_id) REFERENCES users(id) ON DELETE SET NULL
     );
 
@@ -300,6 +332,16 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, is_read);
     CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(sender_id, receiver_id);
   `);
+
+  // Safe runtime column migrations
+  const userColumns = ['roll_number', 'personal_email', 'phone_number', 'semester', 'email_verified'];
+  for (const col of userColumns) {
+    try {
+      db.exec(`ALTER TABLE users ADD COLUMN ${col} TEXT;`);
+    } catch {
+      // Column already exists or table freshly created
+    }
+  }
 }
 
 export default db;

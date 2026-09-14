@@ -45,7 +45,8 @@ export default function Sidebar({ activePage, setActivePage, onFilterCategory })
             left: 0,
             right: 0,
             height: '42px',
-            background: 'linear-gradient(90deg, rgba(229, 9, 20, 0.4) 0%, rgba(20, 26, 39, 0.8) 100%)',
+            background: 'linear-gradient(90deg, #1D3028 0%, #121B17 100%)',
+            borderBottom: '1px solid rgba(167, 198, 184, 0.15)',
             zIndex: 0
           }} />
           <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
@@ -88,39 +89,40 @@ export default function Sidebar({ activePage, setActivePage, onFilterCategory })
         </div>
       )}
 
-      {/* Navigation Links */}
-      <div className="card" style={{ padding: '10px' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-          {mainLinks.map((link) => {
-            const Icon = link.icon;
-            const isActive = activePage === link.id;
-            return (
-              <button
-                key={link.id}
-                onClick={() => setActivePage(link.id)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  padding: '10px 14px',
-                  borderRadius: 'var(--radius-sm)',
-                  border: 'none',
-                  background: isActive ? 'var(--accent-light)' : 'transparent',
-                  color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
-                  fontWeight: isActive ? '700' : '500',
-                  fontSize: '13.5px',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  transition: 'all 0.15s ease'
-                }}
-                className="btn-ghost"
-              >
-                <Icon size={18} color={isActive ? 'var(--accent)' : 'currentColor'} />
-                <span>{link.label}</span>
-              </button>
-            );
-          })}
+      {/* Circular Navigation Hub Card */}
+      <div className="card" style={{ padding: '16px', background: 'linear-gradient(180deg, rgba(29, 48, 40, 0.5) 0%, rgba(18, 27, 23, 0.9) 100%)', border: '1px solid rgba(167, 198, 184, 0.2)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+          <div style={{
+            width: '32px',
+            height: '32px',
+            borderRadius: '50%',
+            background: 'var(--accent-light)',
+            color: 'var(--accent)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}>
+            <Sparkles size={16} />
+          </div>
+          <div>
+            <h4 style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-primary)' }}>Circular Hub</h4>
+            <p style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Quick 360° Navigation</p>
+          </div>
         </div>
+        <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '12px', lineHeight: '1.4' }}>
+          Explore campus feeds, directory, clubs, and events through the persistent bottom-left menu.
+        </p>
+        <button
+          onClick={() => {
+            const trigger = document.getElementById('circular-nav-trigger');
+            if (trigger) trigger.click();
+          }}
+          className="btn btn-primary btn-sm"
+          style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+        >
+          <Compass size={15} />
+          Open Navigation
+        </button>
       </div>
 
       {/* Campus Feed Channels / Quick Tags */}

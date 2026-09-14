@@ -3,12 +3,13 @@ import { db } from '../config/db.js';
 export function getClubs(req, res) {
   try {
     const currentUserId = req.user?.id || 0;
-    const { category, search } = req.query;
+    const { category, search, featured } = req.query;
 
     let query = `
       SELECT c.*,
              (SELECT COUNT(*) FROM club_members cm WHERE cm.club_id = c.id) as actual_member_count,
-             (SELECT role FROM club_members cm WHERE cm.club_id = c.id AND cm.user_id = ${currentUserId}) as user_membership
+             (SELECT role FROM club_members cm WHERE cm.club_id = c.id AND cm.user_id = ${currentUserId}) as user_membership,
+             (SELECT COUNT(*) FROM events e WHERE (e.club_id = c.id OR LOWER(e.organizer_name) LIKE '%' || LOWER(c.name) || '%') AND (e.is_past = 0 OR e.is_past IS NULL)) as upcoming_events_count
       FROM clubs c
       WHERE 1=1
     `;
@@ -19,13 +20,33 @@ export function getClubs(req, res) {
       params.push(category);
     }
 
-    if (search) {
-      query += ` AND (LOWER(c.name) LIKE LOWER(?) OR LOWER(c.description) LIKE LOWER(?))`;
-      const s = `%${search}%`;
-      params.push(s, s);
+    if (featured === 'true' || featured === '1') {
+      query += ` AND c.is_featured = 1`;
     }
 
-    query += ` ORDER BY c.member_count DESC`;
+    if (search) {
+      const searchTrimmed = search.trim();
+      const terms = searchTrimmed.split(/\s+/).filter(Boolean);
+      
+      // Also match root words e.g. "coding" -> "code"
+      const expandedTerms = new Set(terms);
+      terms.forEach(t => {
+        if (t.toLowerCase().endsWith('ing') && t.length > 5) {
+          expandedTerms.add(t.slice(0, -3));
+        }
+      });
+
+      query += ` AND (`;
+      const termClauses = [];
+      Array.from(expandedTerms).forEach(term => {
+        termClauses.push(`(LOWER(c.name) LIKE LOWER(?) OR LOWER(c.description) LIKE LOWER(?) OR LOWER(c.category) LIKE LOWER(?) OR LOWER(COALESCE(c.tagline, '')) LIKE LOWER(?))`);
+        const s = `%${term}%`;
+        params.push(s, s, s, s);
+      });
+      query += termClauses.join(' OR ') + `)`;
+    }
+
+    query += ` ORDER BY c.is_featured DESC, c.member_count DESC`;
 
     const clubs = db.prepare(query).all(...params).map(c => ({
       ...c,
@@ -39,17 +60,44 @@ export function getClubs(req, res) {
   }
 }
 
+export function getFeaturedClubs(req, res) {
+  try {
+    const currentUserId = req.user?.id || 0;
+
+    const query = `
+      SELECT c.*,
+             (SELECT COUNT(*) FROM club_members cm WHERE cm.club_id = c.id) as actual_member_count,
+             (SELECT role FROM club_members cm WHERE cm.club_id = c.id AND cm.user_id = ${currentUserId}) as user_membership,
+             (SELECT COUNT(*) FROM events e WHERE (e.club_id = c.id OR LOWER(e.organizer_name) LIKE '%' || LOWER(c.name) || '%')) as upcoming_events_count
+      FROM clubs c
+      ORDER BY c.is_featured DESC, c.member_count DESC
+      LIMIT 16
+    `;
+
+    const clubs = db.prepare(query).all().map(c => ({
+      ...c,
+      is_member: !!c.user_membership
+    }));
+
+    res.json({ success: true, data: clubs });
+  } catch (error) {
+    console.error('getFeaturedClubs error:', error);
+    res.status(500).json({ success: false, message: 'Failed to fetch featured clubs.' });
+  }
+}
+
 export function getClubById(req, res) {
   try {
     const { id } = req.params;
     const currentUserId = req.user?.id || 0;
 
+    const clubId = Number(id);
     const club = db.prepare(`
       SELECT c.*,
              (SELECT role FROM club_members cm WHERE cm.club_id = c.id AND cm.user_id = ${currentUserId}) as user_membership
       FROM clubs c
       WHERE c.id = ?
-    `).get(id);
+    `).get(clubId);
 
     if (!club) {
       return res.status(404).json({ success: false, message: 'Club not found.' });
@@ -63,27 +111,87 @@ export function getClubById(req, res) {
       FROM club_members cm
       JOIN users u ON cm.user_id = u.id
       WHERE cm.club_id = ?
-      ORDER BY CASE WHEN cm.role = 'lead' THEN 1 WHEN cm.role = 'admin' THEN 2 ELSE 3 END
-    `).all(id);
+      ORDER BY CASE WHEN cm.role IN ('lead', 'president') THEN 1 WHEN cm.role IN ('admin', 'vice-president') THEN 2 ELSE 3 END
+    `).all(clubId);
 
-    // Get upcoming events by club
-    const events = db.prepare(`
-      SELECT * FROM events
-      WHERE LOWER(organizer_name) LIKE LOWER(?) OR organizer_id IN (SELECT user_id FROM club_members WHERE club_id = ? AND role IN ('lead', 'admin'))
-      ORDER BY event_date ASC
-    `).all([`%${club.name}%`, id]);
+    const leadership = members.filter(m => ['lead', 'president', 'admin', 'vice-president', 'coordinator'].includes(m.role?.toLowerCase()));
+
+    // Get upcoming events
+    const upcomingEvents = db.prepare(`
+      SELECT e.*,
+             (SELECT COUNT(*) FROM event_attendees ea WHERE ea.event_id = e.id AND ea.status = 'attending') as attendees_count,
+             (SELECT status FROM event_attendees ea WHERE ea.event_id = e.id AND ea.user_id = ${currentUserId}) as user_rsvp
+      FROM events e
+      WHERE (e.club_id = ? OR LOWER(e.organizer_name) LIKE LOWER(?))
+        AND (e.is_past = 0 OR e.is_past IS NULL)
+      ORDER BY e.event_date ASC
+    `).all(clubId, `%${club.name}%`);
+
+    // Get past events
+    const pastEvents = db.prepare(`
+      SELECT e.*,
+             (SELECT COUNT(*) FROM event_attendees ea WHERE ea.event_id = e.id AND ea.status = 'attending') as attendees_count
+      FROM events e
+      WHERE (e.club_id = ? OR LOWER(e.organizer_name) LIKE LOWER(?))
+        AND e.is_past = 1
+      ORDER BY e.id DESC
+    `).all(clubId, `%${club.name}%`);
+
+    // Get recent posts by club leaders/members or with club tags
+    const posts = db.prepare(`
+      SELECT p.*, u.name as author_name, u.avatar as author_avatar, u.branch as author_branch,
+             (SELECT COUNT(*) FROM likes l WHERE l.post_id = p.id) as likes_count,
+             (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) as comments_count,
+             (SELECT 1 FROM likes l WHERE l.post_id = p.id AND l.user_id = ${currentUserId}) as is_liked
+      FROM posts p
+      JOIN users u ON p.user_id = u.id
+      WHERE p.user_id IN (SELECT user_id FROM club_members WHERE club_id = ?)
+         OR LOWER(p.content) LIKE LOWER(?)
+      ORDER BY p.created_at DESC
+      LIMIT 10
+    `).all(clubId, `%${club.name}%`);
 
     res.json({
       success: true,
       data: {
         ...club,
         members,
-        events
+        leadership,
+        upcoming_events: upcomingEvents,
+        past_events: pastEvents,
+        events: [...upcomingEvents, ...pastEvents],
+        posts
       }
     });
   } catch (error) {
     console.error('getClubById error:', error);
     res.status(500).json({ success: false, message: 'Failed to fetch club details.' });
+  }
+}
+
+export function getClubEvents(req, res) {
+  try {
+    const { id } = req.params;
+    const currentUserId = req.user?.id || 0;
+
+    const club = db.prepare('SELECT id, name FROM clubs WHERE id = ?').get(id);
+    if (!club) {
+      return res.status(404).json({ success: false, message: 'Club not found.' });
+    }
+
+    const events = db.prepare(`
+      SELECT e.*,
+             (SELECT COUNT(*) FROM event_attendees ea WHERE ea.event_id = e.id AND ea.status = 'attending') as attendees_count,
+             (SELECT status FROM event_attendees ea WHERE ea.event_id = e.id AND ea.user_id = ${currentUserId}) as user_rsvp
+      FROM events e
+      WHERE e.club_id = ? OR LOWER(e.organizer_name) LIKE LOWER(?)
+      ORDER BY e.event_date DESC
+    `).all(id, `%${club.name}%`);
+
+    res.json({ success: true, data: events });
+  } catch (error) {
+    console.error('getClubEvents error:', error);
+    res.status(500).json({ success: false, message: 'Failed to fetch club events.' });
   }
 }
 

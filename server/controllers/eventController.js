@@ -3,14 +3,16 @@ import { db } from '../config/db.js';
 export function getEvents(req, res) {
   try {
     const currentUserId = req.user?.id || 0;
-    const { category, search, featured } = req.query;
+    const { category, search, featured, past } = req.query;
 
     let query = `
       SELECT e.*,
+             c.name as club_name, c.logo as club_logo,
              (SELECT COUNT(*) FROM event_attendees ea WHERE ea.event_id = e.id AND ea.status = 'attending') as attendees_count,
              (SELECT COUNT(*) FROM event_attendees ea WHERE ea.event_id = e.id AND ea.status = 'interested') as interested_count,
              (SELECT status FROM event_attendees ea WHERE ea.event_id = e.id AND ea.user_id = ${currentUserId}) as user_rsvp
       FROM events e
+      LEFT JOIN clubs c ON e.club_id = c.id
       WHERE 1=1
     `;
 
@@ -24,10 +26,16 @@ export function getEvents(req, res) {
       query += ` AND e.is_featured = 1`;
     }
 
+    if (past === 'true' || past === '1') {
+      query += ` AND e.is_past = 1`;
+    } else if (past === 'false' || past === '0') {
+      query += ` AND (e.is_past = 0 OR e.is_past IS NULL)`;
+    }
+
     if (search) {
-      query += ` AND (LOWER(e.title) LIKE LOWER(?) OR LOWER(e.description) LIKE LOWER(?) OR LOWER(e.location) LIKE LOWER(?))`;
+      query += ` AND (LOWER(e.title) LIKE LOWER(?) OR LOWER(e.description) LIKE LOWER(?) OR LOWER(e.location) LIKE LOWER(?) OR LOWER(e.organizer_name) LIKE LOWER(?))`;
       const s = `%${search}%`;
-      params.push(s, s, s);
+      params.push(s, s, s, s);
     }
 
     query += ` ORDER BY e.id ASC`;
@@ -41,6 +49,40 @@ export function getEvents(req, res) {
   }
 }
 
+export function getPastEvents(req, res) {
+  try {
+    const currentUserId = req.user?.id || 0;
+    const { search, limit = 30 } = req.query;
+
+    let query = `
+      SELECT e.*,
+             c.name as club_name, c.logo as club_logo, c.category as club_category,
+             (SELECT COUNT(*) FROM event_attendees ea WHERE ea.event_id = e.id AND ea.status = 'attending') as attendees_count,
+             (SELECT status FROM event_attendees ea WHERE ea.event_id = e.id AND ea.user_id = ${currentUserId}) as user_rsvp
+      FROM events e
+      LEFT JOIN clubs c ON e.club_id = c.id
+      WHERE e.is_past = 1
+    `;
+
+    const params = [];
+    if (search) {
+      query += ` AND (LOWER(e.title) LIKE LOWER(?) OR LOWER(e.description) LIKE LOWER(?) OR LOWER(COALESCE(c.name, '')) LIKE LOWER(?) OR LOWER(e.organizer_name) LIKE LOWER(?))`;
+      const s = `%${search}%`;
+      params.push(s, s, s, s);
+    }
+
+    query += ` ORDER BY e.id DESC LIMIT ?`;
+    params.push(Number(limit));
+
+    const events = db.prepare(query).all(...params);
+
+    res.json({ success: true, data: events });
+  } catch (error) {
+    console.error('getPastEvents error:', error);
+    res.status(500).json({ success: false, message: 'Failed to fetch past events.' });
+  }
+}
+
 export function getEventById(req, res) {
   try {
     const { id } = req.params;
@@ -48,10 +90,12 @@ export function getEventById(req, res) {
 
     const event = db.prepare(`
       SELECT e.*,
+             c.name as club_name, c.logo as club_logo, c.cover_image as club_cover, c.category as club_category,
              (SELECT COUNT(*) FROM event_attendees ea WHERE ea.event_id = e.id AND ea.status = 'attending') as attendees_count,
              (SELECT COUNT(*) FROM event_attendees ea WHERE ea.event_id = e.id AND ea.status = 'interested') as interested_count,
              (SELECT status FROM event_attendees ea WHERE ea.event_id = e.id AND ea.user_id = ${currentUserId}) as user_rsvp
       FROM events e
+      LEFT JOIN clubs c ON e.club_id = c.id
       WHERE e.id = ?
     `).get(id);
 

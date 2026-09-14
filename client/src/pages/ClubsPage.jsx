@@ -1,157 +1,302 @@
-import React, { useState, useEffect } from 'react';
-import { Layers, Search, Plus, Filter, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Layers, Search, Sparkles, X, ChevronDown, Filter, Compass } from 'lucide-react';
+import FeaturedClubMarquee from '../components/clubs/FeaturedClubMarquee';
+import PastEventsGallery from '../components/clubs/PastEventsGallery';
 import ClubCard from '../components/clubs/ClubCard';
 import ClubDetailModal from '../components/clubs/ClubDetailModal';
+import EventDetailModal from '../components/events/EventDetailModal';
 import SkeletonLoader from '../components/common/SkeletonLoader';
 import EmptyState from '../components/common/EmptyState';
 import { api } from '../services/api';
 
-export default function ClubsPage({ onSelectClubDirect }) {
+export default function ClubsPage() {
+  const [featuredClubs, setFeaturedClubs] = useState([]);
   const [clubs, setClubs] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [pastEvents, setPastEvents] = useState([]);
+  
+  const [loadingFeatured, setLoadingFeatured] = useState(true);
+  const [loadingClubs, setLoadingClubs] = useState(true);
+  const [loadingPastEvents, setLoadingPastEvents] = useState(true);
+
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeClubModalId, setActiveClubModalId] = useState(null);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
 
+  const [activeClubModalId, setActiveClubModalId] = useState(null);
+  const [activeEventModalId, setActiveEventModalId] = useState(null);
+
+  const exploreSectionRef = useRef(null);
+
+  // All 12 categories as requested
   const categories = [
-    { id: 'all', label: 'All Categories' },
+    { id: 'all', label: 'All Communities' },
     { id: 'Technical', label: 'Technical' },
-    { id: 'Cultural', label: 'Cultural & Music' },
-    { id: 'Entrepreneurship', label: 'E-Cell & Startups' },
-    { id: 'Arts', label: 'Design & Arts' },
-    { id: 'Sports', label: 'Sports & Athletics' }
+    { id: 'Cultural', label: 'Cultural' },
+    { id: 'Sports', label: 'Sports' },
+    { id: 'Entrepreneurship', label: 'Entrepreneurship' },
+    { id: 'Music', label: 'Music' },
+    { id: 'Arts', label: 'Arts' },
+    { id: 'Photography', label: 'Photography' },
+    { id: 'Gaming', label: 'Gaming' },
+    { id: 'Academic', label: 'Academic' },
+    { id: 'Social & Community', label: 'Social & Community' },
+    { id: 'Media & Content', label: 'Media & Content' },
+    { id: 'Other', label: 'Other' }
   ];
 
+  // Debounce search input for seamless server queries
   useEffect(() => {
-    loadClubs();
-  }, [selectedCategory, searchQuery]);
+    const handler = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 280);
+    return () => clearTimeout(handler);
+  }, [searchQuery]);
 
-  const loadClubs = async () => {
-    setLoading(true);
-    try {
-      const res = await api.getClubs({
-        category: selectedCategory !== 'all' ? selectedCategory : undefined,
-        search: searchQuery.trim() || undefined
+  // Load featured spotlight clubs once
+  useEffect(() => {
+    let isMounted = true;
+    setLoadingFeatured(true);
+    api.getFeaturedClubs()
+      .then((res) => {
+        if (isMounted && res.success) {
+          setFeaturedClubs(res.data || []);
+        }
+      })
+      .catch((err) => console.error('Failed to load featured clubs:', err))
+      .finally(() => {
+        if (isMounted) setLoadingFeatured(false);
       });
-      if (res.success) {
-        setClubs(res.data || []);
-      }
-    } catch (err) {
-      console.error('Failed to load clubs:', err);
-    } finally {
-      setLoading(false);
+
+    return () => { isMounted = false; };
+  }, []);
+
+  // Load past events once
+  useEffect(() => {
+    let isMounted = true;
+    setLoadingPastEvents(true);
+    api.getPastEvents({ limit: 20 })
+      .then((res) => {
+        if (isMounted && res.success) {
+          setPastEvents(res.data || []);
+        }
+      })
+      .catch((err) => console.error('Failed to load past events:', err))
+      .finally(() => {
+        if (isMounted) setLoadingPastEvents(false);
+      });
+
+    return () => { isMounted = false; };
+  }, []);
+
+  // Load directory clubs on category or search change
+  useEffect(() => {
+    let isMounted = true;
+    setLoadingClubs(true);
+
+    const params = {};
+    if (selectedCategory !== 'all') {
+      params.category = selectedCategory;
+    }
+    if (debouncedSearch.trim()) {
+      params.search = debouncedSearch.trim();
+    }
+
+    api.getClubs(params)
+      .then((res) => {
+        if (isMounted && res.success) {
+          setClubs(res.data || []);
+        }
+      })
+      .catch((err) => console.error('Failed to load clubs:', err))
+      .finally(() => {
+        if (isMounted) setLoadingClubs(false);
+      });
+
+    return () => { isMounted = false; };
+  }, [selectedCategory, debouncedSearch]);
+
+  const handleScrollToExplore = () => {
+    if (exploreSectionRef.current) {
+      exploreSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
-  const handleSelectClub = (club) => {
-    setActiveClubModalId(club.id);
+  const handleClearFilters = () => {
+    setSelectedCategory('all');
+    setSearchQuery('');
+    setDebouncedSearch('');
   };
 
   return (
-    <div className="layout-content">
-      {/* Header */}
-      <div style={{ marginBottom: '24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-          <Layers size={24} color="var(--accent)" />
-          <h1 style={{ fontSize: '26px', fontWeight: '800' }}>Campus Clubs & Societies</h1>
-        </div>
-        <p style={{ fontSize: '14.5px', color: 'var(--text-secondary)' }}>
-          Join technical societies, cultural bands, hackathon squads, sports clubs, and startup incubators.
-        </p>
-      </div>
-
-      {/* Filter & Search Bar */}
-      <div className="card" style={{ padding: '16px', marginBottom: '24px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'space-between' }}>
-          {/* Search */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            backgroundColor: 'var(--bg-input)',
-            border: '1px solid var(--border-color)',
-            borderRadius: 'var(--radius-sm)',
-            padding: '8px 14px',
-            minWidth: '240px',
-            flex: 1
-          }}>
-            <Search size={16} color="var(--text-muted)" />
-            <input
-              type="text"
-              placeholder="Search clubs by name or keywords..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--text-primary)',
-                outline: 'none',
-                fontSize: '13px',
-                width: '100%'
-              }}
-            />
+    <div className="layout-content" style={{ maxWidth: '1440px', margin: '0 auto' }}>
+      
+      {/* 1. CINEMATIC HERO SECTION */}
+      <section className="clubs-hero">
+        <div className="clubs-hero-content">
+          <div className="clubs-hero-tag">
+            <Compass size={14} color="var(--accent-lime)" />
+            <span>Campus Communities Hub</span>
           </div>
 
-          {/* Category Tabs */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-            {categories.map((c) => {
-              const isSelected = selectedCategory === c.id;
-              return (
-                <button
-                  key={c.id}
-                  onClick={() => setSelectedCategory(c.id)}
-                  style={{
-                    padding: '6px 12px',
-                    borderRadius: 'var(--radius-full)',
-                    border: isSelected ? '1px solid var(--accent)' : '1px solid var(--border-color)',
-                    backgroundColor: isSelected ? 'var(--accent-light)' : 'var(--bg-card)',
-                    color: isSelected ? 'var(--accent)' : 'var(--text-secondary)',
-                    fontWeight: isSelected ? '700' : '500',
-                    fontSize: '12.5px',
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap'
-                  }}
-                >
-                  {c.label}
-                </button>
-              );
-            })}
+          <h1 className="clubs-hero-title">
+            Discover Your <span>Community</span>
+          </h1>
+
+          <p className="clubs-hero-subtitle">
+            Find clubs, communities and people who share your interests. Connect with developers, artists, athletes, and builders across campus.
+          </p>
+
+          <button
+            type="button"
+            className="clubs-hero-cta"
+            onClick={handleScrollToExplore}
+          >
+            <span>Explore Clubs</span>
+            <ChevronDown size={18} />
+          </button>
+        </div>
+
+        <div className="clubs-scroll-indicator">
+          <span>Scroll to explore</span>
+          <ChevronDown size={14} />
+        </div>
+      </section>
+
+      {/* 2. FEATURED CLUBS — HORIZONTAL SLIDING MARQUEE */}
+      <FeaturedClubMarquee
+        clubs={featuredClubs}
+        loading={loadingFeatured}
+        onSelectClub={(club) => setActiveClubModalId(club.id)}
+      />
+
+      {/* 3. EXPLORE CLUBS - SEARCH & CATEGORY FILTER BAR */}
+      <section ref={exploreSectionRef} className="club-filter-panel" aria-label="Club Directory Filters">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
+          <div>
+            <h2 style={{ fontSize: '22px', fontWeight: '800', color: '#ffffff', letterSpacing: '-0.02em' }}>
+              Explore Clubs
+            </h2>
+            <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+              Filter through {categories.length - 1} diverse domains or search by keyword
+            </p>
           </div>
-        </div>
-      </div>
 
-      {/* Clubs Grid */}
-      {loading ? (
-        <SkeletonLoader type="student" count={6} />
-      ) : clubs.length === 0 ? (
-        <EmptyState
-          icon={Layers}
-          title="No clubs found"
-          description="Try changing your search or category filter to discover other campus communities."
-          actionText="Clear Filters"
-          onAction={() => { setSelectedCategory('all'); setSearchQuery(''); }}
-        />
-      ) : (
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-          gap: '20px'
-        }}>
-          {clubs.map((club) => (
-            <ClubCard
-              key={club.id}
-              club={club}
-              onSelectClub={handleSelectClub}
-            />
-          ))}
+          {(selectedCategory !== 'all' || searchQuery.trim()) && (
+            <button
+              type="button"
+              onClick={handleClearFilters}
+              className="btn btn-sm btn-ghost"
+              style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', color: 'var(--accent)' }}
+            >
+              <X size={14} />
+              <span>Clear Filters</span>
+            </button>
+          )}
         </div>
-      )}
 
-      {/* Club Detail Modal */}
+        {/* Real-time Server Search Bar */}
+        <div className="club-search-wrap">
+          <Search size={18} color="var(--text-muted)" />
+          <input
+            type="text"
+            className="club-search-input"
+            placeholder="Search clubs by name, description, keywords (e.g. coding, music, football, design)..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Search clubs"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '4px' }}
+            >
+              <X size={16} />
+            </button>
+          )}
+        </div>
+
+        {/* 12 Pill-style Filter Buttons */}
+        <div className="category-pills-wrap" role="tablist" aria-label="Club categories">
+          {categories.map((c) => {
+            const isSelected = selectedCategory === c.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setSelectedCategory(c.id)}
+                className={`category-pill ${isSelected ? 'active' : ''}`}
+              >
+                {c.id === 'all' && <Sparkles size={13} />}
+                <span>{c.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4. MAIN CLUB DIRECTORY GRID */}
+      <section aria-label="Clubs Directory Grid">
+        {loadingClubs ? (
+          <div className="club-directory-grid">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+              <div key={n} className="skeleton" style={{ height: '340px', borderRadius: 'var(--radius-lg)' }} />
+            ))}
+          </div>
+        ) : clubs.length === 0 ? (
+          <EmptyState
+            icon={Layers}
+            title="No clubs found"
+            description="Try a different search query or category to discover active campus societies."
+            actionText="Clear Filters"
+            onAction={handleClearFilters}
+          />
+        ) : (
+          <>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', padding: '0 4px' }}>
+              <span style={{ fontSize: '13.5px', color: 'var(--text-secondary)', fontWeight: '600' }}>
+                Showing <strong style={{ color: '#ffffff' }}>{clubs.length}</strong> {selectedCategory !== 'all' ? selectedCategory : ''} community{clubs.length === 1 ? '' : 'ies'}
+              </span>
+            </div>
+
+            <div className="club-directory-grid">
+              {clubs.map((club) => (
+                <ClubCard
+                  key={club.id}
+                  club={club}
+                  onSelectClub={(c) => setActiveClubModalId(c.id)}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </section>
+
+      {/* 5. EDITORIAL PAST EVENTS MASONRY GALLERY */}
+      <PastEventsGallery
+        events={pastEvents}
+        loading={loadingPastEvents}
+        onSelectEvent={(ev) => setActiveEventModalId(ev.id)}
+      />
+
+      {/* 6. CLUB DETAIL MODAL */}
       <ClubDetailModal
         clubId={activeClubModalId}
         isOpen={!!activeClubModalId}
         onClose={() => setActiveClubModalId(null)}
+        onSelectEvent={(ev) => {
+          setActiveClubModalId(null);
+          setActiveEventModalId(ev.id);
+        }}
+      />
+
+      {/* 7. EVENT DETAIL MODAL */}
+      <EventDetailModal
+        eventId={activeEventModalId}
+        isOpen={!!activeEventModalId}
+        onClose={() => setActiveEventModalId(null)}
       />
     </div>
   );

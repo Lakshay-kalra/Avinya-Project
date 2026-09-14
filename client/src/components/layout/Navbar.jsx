@@ -136,15 +136,16 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
             width: '38px',
             height: '38px',
             borderRadius: '10px',
-            background: 'linear-gradient(135deg, var(--accent) 0%, #99000a 100%)',
+            background: 'linear-gradient(135deg, #1D3028 0%, #121B17 100%)',
+            border: '1px solid rgba(167, 198, 184, 0.3)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 0 16px var(--accent-glow)',
+            boxShadow: '0 4px 14px rgba(0, 0, 0, 0.5), 0 0 12px rgba(167, 198, 184, 0.2)',
             position: 'relative'
           }}>
             <span style={{
-              color: '#ffffff',
+              color: 'var(--accent)',
               fontWeight: '900',
               fontFamily: 'var(--font-heading)',
               fontSize: '20px',
@@ -220,33 +221,21 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                padding: '8px 14px',
-                borderRadius: 'var(--radius-sm)',
-                border: 'none',
-                background: isActive ? 'var(--accent-light)' : 'transparent',
+                padding: '7px 16px',
+                borderRadius: 'var(--radius-full)',
+                border: isActive ? '1px solid var(--nav-selected-border)' : '1px solid transparent',
+                background: isActive ? 'var(--nav-selected)' : 'transparent',
                 color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
                 fontWeight: isActive ? '700' : '500',
-                fontSize: '14px',
+                fontSize: '13.5px',
                 cursor: 'pointer',
-                transition: 'all 0.15s ease',
+                transition: 'all 0.18s cubic-bezier(0.4, 0, 0.2, 1)',
                 position: 'relative'
               }}
               className="btn-nav"
             >
-              <Icon size={18} />
+              <Icon size={17} color={isActive ? 'var(--accent)' : 'currentColor'} />
               <span>{item.label}</span>
-              {isActive && (
-                <span style={{
-                  position: 'absolute',
-                  bottom: '-8px',
-                  left: '20%',
-                  right: '20%',
-                  height: '2px',
-                  backgroundColor: 'var(--accent)',
-                  borderRadius: '2px',
-                  boxShadow: '0 0 8px var(--accent)'
-                }} />
-              )}
             </button>
           );
         })}
@@ -344,17 +333,17 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
                 position: 'absolute',
                 top: '-2px',
                 right: '-2px',
-                backgroundColor: 'var(--accent)',
-                color: '#ffffff',
+                backgroundColor: 'var(--route-orange)',
+                color: '#0F1310',
                 fontSize: '10px',
-                fontWeight: '700',
+                fontWeight: '800',
                 width: '18px',
                 height: '18px',
                 borderRadius: '50%',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 0 8px var(--accent)'
+                boxShadow: '0 0 8px rgba(229, 140, 96, 0.4)'
               }}>
                 {unreadCount}
               </span>
@@ -418,7 +407,7 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
                       style={{
                         padding: '10px 12px',
                         borderRadius: 'var(--radius-sm)',
-                        background: n.is_read ? 'transparent' : 'rgba(229, 9, 20, 0.05)',
+                        background: n.is_read ? 'transparent' : 'var(--accent-light)',
                         borderLeft: n.is_read ? 'none' : '3px solid var(--accent)',
                         marginBottom: '6px',
                         cursor: 'pointer',

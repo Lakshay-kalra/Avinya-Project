@@ -18,8 +18,12 @@ export default function ExplorePage({ onSelectUser, onMessageUser }) {
     { id: 'Artificial Intelligence', label: 'AI & Data Science' },
     { id: 'Electronics', label: 'Electronics & Comm' },
     { id: 'Mechanical', label: 'Mechanical' },
-    { id: 'Biotechnology', label: 'Biotech' },
-    { id: 'Design', label: 'Design Media' }
+    { id: 'Biotechnology', label: 'Biotech & Bio-Info' },
+    { id: 'Design', label: 'Design & Media' },
+    { id: 'Electrical', label: 'Electrical Eng' },
+    { id: 'Architecture', label: 'Architecture & Planning' },
+    { id: 'Chemical', label: 'Chemical Eng' },
+    { id: 'Materials', label: 'Materials & Met. Eng' }
   ];
 
   const years = [
@@ -55,14 +59,22 @@ export default function ExplorePage({ onSelectUser, onMessageUser }) {
   return (
     <div className="layout-content">
       {/* Page Header */}
-      <div style={{ marginBottom: '24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-          <Compass size={24} color="var(--accent)" />
-          <h1 style={{ fontSize: '26px', fontWeight: '800' }}>Explore Campus Directory</h1>
+      <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+            <Compass size={24} color="var(--accent)" />
+            <h1 style={{ fontSize: '26px', fontWeight: '800' }}>Explore Campus Directory</h1>
+          </div>
+          <p style={{ fontSize: '14.5px', color: 'var(--text-secondary)' }}>
+            Discover classmates, hackathon partners, mentors, and club peers across all university departments.
+          </p>
         </div>
-        <p style={{ fontSize: '14.5px', color: 'var(--text-secondary)' }}>
-          Discover classmates, hackathon partners, mentors, and club peers across all university departments.
-        </p>
+        {!loading && (
+          <span className="badge badge-secondary" style={{ padding: '6px 12px', fontSize: '12px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <Users size={14} color="var(--accent)" />
+            {students.length} Students
+          </span>
+        )}
       </div>
 
       {/* Filter & Search Bar */}

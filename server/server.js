@@ -1,7 +1,7 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
-import dotenv from 'dotenv';
 import { initDatabase } from './config/db.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -18,10 +18,8 @@ import messageRoutes from './routes/messageRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
 
-dotenv.config();
-
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5050;
 
 // Initialize database
 initDatabase();
@@ -63,6 +61,11 @@ app.get('/api/health', (req, res) => {
 // Centralized Error Handler
 app.use(errorHandler);
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 UConnect Server is running on http://localhost:${PORT}`);
 });
+
+// Avoid keep-alive race conditions with proxy (Vite / reverse proxy)
+server.keepAliveTimeout = 65000;
+server.headersTimeout = 66000;
+

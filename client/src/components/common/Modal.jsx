@@ -24,7 +24,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = '58
     <div className="modal-backdrop animate-fade-in" onClick={onClose}>
       <div
         className="modal-content animate-scale-in"
-        style={{ maxWidth }}
+        style={{ maxWidth, width: '100%', maxHeight: '94vh' }}
         onClick={(e) => e.stopPropagation()}
       >
         <div style={{

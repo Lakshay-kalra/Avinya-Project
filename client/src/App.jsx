@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from './components/layout/Navbar';
 import Sidebar from './components/layout/Sidebar';
 import Rightbar from './components/layout/Rightbar';
 import MobileNav from './components/layout/MobileNav';
+import BottomLeftCircularNav from './components/layout/BottomLeftCircularNav';
 import AuthModal from './components/auth/AuthModal';
 import NewsModal from './components/feed/NewsModal';
 
@@ -20,20 +21,73 @@ import SearchPage from './pages/SearchPage';
 import AboutPage from './pages/AboutPage';
 import HelpPage from './pages/HelpPage';
 import CopyrightPage from './pages/CopyrightPage';
+import LoginPage from './pages/LoginPage';
+import SignupPage from './pages/SignupPage';
+import VerifyPage from './pages/VerifyPage';
 
 // Providers
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+
+function getInitialPage() {
+  if (typeof window === 'undefined') return 'home';
+  const path = window.location.pathname.replace(/^\/+/, '');
+  if (path === 'login') return 'login';
+  if (path === 'signup') return 'signup';
+  if (path === 'verify') return 'verify';
+  const hash = window.location.hash.replace(/^[#/]+/, '');
+  if (hash === 'login' || hash === 'signup' || hash === 'verify') return hash;
+  return 'home';
+}
 
 function AppContent() {
-  const [activePage, setActivePage] = useState('home');
+  const { user } = useAuth();
+  const [activePage, setActivePage] = useState(getInitialPage);
   const [selectedUserForProfile, setSelectedUserForProfile] = useState(null);
   const [selectedUserForMessage, setSelectedUserForMessage] = useState(null);
   const [selectedEventForDetail, setSelectedEventForDetail] = useState(null);
   const [selectedNewsArticle, setSelectedNewsArticle] = useState(null);
   const [activeChannelCategory, setActiveChannelCategory] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Handle URL history state & navigation events
+  useEffect(() => {
+    const handleNavEvent = (e) => {
+      if (e.detail) {
+        if (e.detail === 'profile') setSelectedUserForProfile(null);
+        setActivePage(e.detail);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (['login', 'signup', 'verify'].includes(e.detail)) {
+          window.history.pushState(null, '', `/${e.detail}`);
+        } else if (e.detail === 'home') {
+          window.history.pushState(null, '', '/');
+        } else {
+          window.history.pushState(null, '', `#${e.detail}`);
+        }
+      }
+    };
+
+    const handlePopState = () => {
+      setActivePage(getInitialPage());
+    };
+
+    window.addEventListener('uconnect:navigate', handleNavEvent);
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('uconnect:navigate', handleNavEvent);
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
+
+  // Authenticated redirect: If user is logged in, redirect away from /login, /signup, /verify
+  useEffect(() => {
+    if (user && ['login', 'signup', 'verify'].includes(activePage)) {
+      setActivePage('home');
+      window.history.pushState(null, '', '/');
+    }
+  }, [user, activePage]);
 
   const navigateToProfile = (userId) => {
     setSelectedUserForProfile(userId);
@@ -57,6 +111,52 @@ function AppContent() {
     setActiveChannelCategory(category);
     setActivePage('home');
   };
+
+  // Full-Screen Dedicated Authentication Views with 3D Spline Experience
+  if (activePage === 'login') {
+    return (
+      <LoginPage
+        onNavigateToSignup={() => {
+          setActivePage('signup');
+          window.history.pushState(null, '', '/signup');
+        }}
+        onLoginSuccess={() => {
+          setActivePage('home');
+          window.history.pushState(null, '', '/');
+        }}
+      />
+    );
+  }
+
+  if (activePage === 'signup') {
+    return (
+      <SignupPage
+        onNavigateToLogin={() => {
+          setActivePage('login');
+          window.history.pushState(null, '', '/login');
+        }}
+        onSignupSuccess={() => {
+          setActivePage('home');
+          window.history.pushState(null, '', '/');
+        }}
+      />
+    );
+  }
+
+  if (activePage === 'verify') {
+    return (
+      <VerifyPage
+        onVerified={() => {
+          setActivePage('home');
+          window.history.pushState(null, '', '/');
+        }}
+        onBackToLogin={() => {
+          setActivePage('login');
+          window.history.pushState(null, '', '/login');
+        }}
+      />
+    );
+  }
 
   const isWideLayout = ['home', 'explore', 'friends', 'about', 'help', 'copyright'].includes(activePage);
 
@@ -173,14 +273,22 @@ function AppContent() {
         )}
       </main>
 
-      {/* Global Modals */}
+      {/* Global Auth & News Modals */}
       <AuthModal />
 
-      {/* Full News Reader Modal */}
       <NewsModal
         article={selectedNewsArticle}
         isOpen={!!selectedNewsArticle}
         onClose={() => setSelectedNewsArticle(null)}
+      />
+
+      {/* Persistent Bottom-Left Circular Navigation */}
+      <BottomLeftCircularNav
+        onNavigate={(page) => {
+          if (page === 'profile') setSelectedUserForProfile(null);
+          setActivePage(page);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
       />
 
       {/* Mobile Floating Bottom Bar */}
