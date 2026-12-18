@@ -21,7 +21,8 @@ import {
   Shield,
   Menu,
   X,
-  Home
+  Home,
+  Bus
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -95,6 +96,7 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
     { id: 'friends', label: 'Friends', icon: Users },
     { id: 'clubs', label: 'Clubs', icon: Layers },
     { id: 'food', label: 'Food', icon: Utensils },
+    { id: 'commute', label: 'Commute', icon: Bus },
     { id: 'reels', label: 'Reels', icon: Video },
     { id: 'messages', label: 'Messages', icon: MessageSquare }
   ];
@@ -136,16 +138,16 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
             width: '38px',
             height: '38px',
             borderRadius: '10px',
-            background: 'linear-gradient(135deg, #1D3028 0%, #121B17 100%)',
-            border: '1px solid rgba(167, 198, 184, 0.3)',
+            background: '#C90012',
+            border: '1px solid #C90012',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 4px 14px rgba(0, 0, 0, 0.5), 0 0 12px rgba(167, 198, 184, 0.2)',
+            boxShadow: '0 2px 10px rgba(201, 0, 18, 0.22)',
             position: 'relative'
           }}>
             <span style={{
-              color: 'var(--accent)',
+              color: '#FFFFFF',
               fontWeight: '900',
               fontFamily: 'var(--font-heading)',
               fontSize: '20px',
@@ -223,9 +225,9 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
                 gap: '8px',
                 padding: '7px 16px',
                 borderRadius: 'var(--radius-full)',
-                border: isActive ? '1px solid var(--nav-selected-border)' : '1px solid transparent',
-                background: isActive ? 'var(--nav-selected)' : 'transparent',
-                color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
+                border: isActive ? '1px solid #C90012' : '1px solid transparent',
+                background: isActive ? '#C90012' : 'transparent',
+                color: isActive ? '#FFFFFF' : 'var(--text-primary)',
                 fontWeight: isActive ? '700' : '500',
                 fontSize: '13.5px',
                 cursor: 'pointer',
@@ -334,7 +336,7 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
                 top: '-2px',
                 right: '-2px',
                 backgroundColor: 'var(--route-orange)',
-                color: '#0F1310',
+                color: '#FFFFFF',
                 fontSize: '10px',
                 fontWeight: '800',
                 width: '18px',

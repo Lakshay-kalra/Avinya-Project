@@ -331,6 +331,51 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_friendships_users ON friendships(sender_id, receiver_id);
     CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, is_read);
     CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(sender_id, receiver_id);
+
+    CREATE TABLE IF NOT EXISTS commute_shuttles (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      minutes TEXT NOT NULL,
+      detail TEXT NOT NULL,
+      position TEXT NOT NULL,
+      status TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS commute_services (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      route TEXT NOT NULL,
+      status TEXT NOT NULL,
+      status_class TEXT NOT NULL,
+      description TEXT NOT NULL,
+      updated_label TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS commute_rides (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      slug TEXT UNIQUE NOT NULL,
+      initials TEXT NOT NULL,
+      name TEXT NOT NULL,
+      role TEXT NOT NULL,
+      route TEXT NOT NULL,
+      origin TEXT NOT NULL,
+      destination TEXT NOT NULL,
+      time_label TEXT NOT NULL,
+      seats_label TEXT NOT NULL,
+      seat_count INTEGER NOT NULL DEFAULT 1,
+      color TEXT NOT NULL,
+      badge TEXT DEFAULT 'Verified driver'
+    );
+
+    CREATE TABLE IF NOT EXISTS commute_schedule (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      slug TEXT UNIQUE NOT NULL,
+      time_label TEXT NOT NULL,
+      duration TEXT NOT NULL,
+      title TEXT NOT NULL,
+      location TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      color TEXT NOT NULL
+    );
   `);
 
   // Safe runtime column migrations

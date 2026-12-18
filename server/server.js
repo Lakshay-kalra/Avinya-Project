@@ -17,6 +17,7 @@ import friendRoutes from './routes/friendRoutes.js';
 import messageRoutes from './routes/messageRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
+import commuteRoutes from './routes/commuteRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 5050;
@@ -47,6 +48,7 @@ app.use('/api/friends', friendRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/search', searchRoutes);
+app.use('/api/commute', commuteRoutes);
 
 // Health Check
 app.get('/api/health', (req, res) => {

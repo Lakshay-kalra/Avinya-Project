@@ -1,0 +1,282 @@
+.landing-page {
+  min-height: 100vh;
+  background: #ffffff;
+  color: #000000;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.landing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px clamp(20px, 5vw, 56px);
+  border-bottom: 1px solid #e5e5e5;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  position: relative;
+  z-index: 20;
+}
+
+.landing-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  color: #000000;
+}
+
+.landing-brand-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: #cc0000;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.landing-auth-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.landing-center {
+  position: relative;
+  z-index: 15;
+  text-align: center;
+  max-width: 760px;
+  margin: clamp(28px, 6vh, 64px) auto 0;
+  padding: 0 20px;
+}
+
+.landing-title {
+  margin: 0 0 14px;
+  font-family: 'Outfit', 'IBM Plex Mono', sans-serif;
+  font-size: clamp(2.4rem, 6vw, 4.4rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+.landing-title-accent {
+  color: #cc0000;
+}
+
+.landing-subtitle {
+  margin: 0 auto 24px;
+  max-width: 44ch;
+  font-size: clamp(0.9rem, 1.3vw, 1.05rem);
+  line-height: 1.55;
+  color: #333333;
+}
+
+.landing-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.landing-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #cc0000;
+  color: #ffffff;
+  border: 2px solid #cc0000;
+  border-radius: 9999px;
+  padding: 9px 12px 9px 20px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(204, 0, 0, 0.22);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.landing-btn-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.landing-btn-arrow {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #cc0000;
+  display: grid;
+  place-items: center;
+}
+
+.landing-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+  border-radius: 9999px;
+  padding: 10px 20px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.landing-btn-outline:hover {
+  background: #000000;
+  color: #ffffff;
+}
+
+/* Dense 4-row crowd strip at bottom */
+.crowd-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(280px, 34vw, 350px);
+  margin-top: 20px;
+  overflow: hidden;
+  border-bottom: 3px solid #000000;
+  background: #ffffff;
+}
+
+.crowd-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.16;
+}
+
+.crowd-person {
+  position: absolute;
+  transform-origin: bottom center;
+  will-change: transform;
+  pointer-events: none;
+  animation: crowd-walk var(--dur, 7s) ease-in-out var(--delay, -2s) infinite;
+}
+
+.crowd-person svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.crowd-person[data-row="0"] {
+  z-index: 2;
+  bottom: 42px;
+  width: clamp(84px, 7.6vw, 118px);
+}
+.crowd-person[data-row="1"] {
+  z-index: 4;
+  bottom: -8px;
+  width: clamp(92px, 8.4vw, 130px);
+}
+.crowd-person[data-row="2"] {
+  z-index: 6;
+  bottom: -44px;
+  width: clamp(102px, 9.2vw, 142px);
+}
+.crowd-person[data-row="3"] {
+  z-index: 8;
+  bottom: -56px;
+  width: clamp(112px, 10.2vw, 156px);
+}
+.crowd-person[data-row="3"][data-full-legs="true"] {
+  bottom: 0px;
+}
+
+.crowd-person .leg-left {
+  transform-origin: 58px 134px;
+  animation: leg-swing-a var(--step-dur, 0.9s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+.crowd-person .leg-right {
+  transform-origin: 82px 134px;
+  animation: leg-swing-b var(--step-dur, 0.9s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+.crowd-person .arm-left:not(.arm-still) {
+  transform-origin: 44px 70px;
+  animation: arm-swing-b var(--step-dur, 0.9s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+.crowd-person .arm-right:not(.arm-still) {
+  transform-origin: 96px 70px;
+  animation: arm-swing-a var(--step-dur, 0.9s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+@keyframes crowd-walk {
+  0% {
+    transform: translate3d(0, 0, 0) scaleX(var(--dir, 1));
+  }
+  12.5% {
+    transform: translate3d(calc(var(--dx, 40px) * 0.25), -3px, 0) scaleX(var(--dir, 1));
+  }
+  25% {
+    transform: translate3d(calc(var(--dx, 40px) * 0.5), 0, 0) scaleX(var(--dir, 1));
+  }
+  37.5% {
+    transform: translate3d(calc(var(--dx, 40px) * 0.75), -3px, 0) scaleX(var(--dir, 1));
+  }
+  48% {
+    transform: translate3d(var(--dx, 40px), 0, 0) scaleX(var(--dir, 1));
+  }
+  50% {
+    transform: translate3d(var(--dx, 40px), -2px, 0) scaleX(calc(var(--dir, 1) * -1));
+  }
+  62.5% {
+    transform: translate3d(calc(var(--dx, 40px) * 0.75), -3px, 0) scaleX(calc(var(--dir, 1) * -1));
+  }
+  75% {
+    transform: translate3d(calc(var(--dx, 40px) * 0.5), 0, 0) scaleX(calc(var(--dir, 1) * -1));
+  }
+  87.5% {
+    transform: translate3d(calc(var(--dx, 40px) * 0.25), -3px, 0) scaleX(calc(var(--dir, 1) * -1));
+  }
+  98% {
+    transform: translate3d(0, 0, 0) scaleX(calc(var(--dir, 1) * -1));
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scaleX(var(--dir, 1));
+  }
+}
+
+@keyframes leg-swing-a {
+  from { transform: rotate(-12deg); }
+  to   { transform: rotate(12deg); }
+}
+@keyframes leg-swing-b {
+  from { transform: rotate(12deg); }
+  to   { transform: rotate(-12deg); }
+}
+@keyframes arm-swing-a {
+  from { transform: rotate(-8deg); }
+  to   { transform: rotate(8deg); }
+}
+@keyframes arm-swing-b {
+  from { transform: rotate(8deg); }
+  to   { transform: rotate(-8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crowd-person,
+  .crowd-person .leg-left,
+  .crowd-person .leg-right,
+  .crowd-person .arm-left,
+  .crowd-person .arm-right {
+    animation: none !important;
+  }
+}

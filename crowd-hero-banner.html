@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Your Peer — Full-Body Animated Crowd Hero</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #000000;
+      --red: #cc0000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    /* ===== HERO CONTAINER ===== */
+    .hero {
+      position: relative;
+      width: 100%;
+      min-height: 560px;
+      padding-top: clamp(36px, 6vh, 68px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .hero__content {
+      position: relative;
+      z-index: 20;
+      text-align: center;
+      max-width: 720px;
+      padding: 0 20px;
+    }
+
+    .hero__title {
+      font-size: clamp(2.4rem, 6vw, 4.4rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .hero__title span {
+      color: var(--red);
+    }
+
+    .hero__subtitle {
+      font-size: clamp(0.95rem, 1.4vw, 1.08rem);
+      line-height: 1.55;
+      color: #333333;
+      max-width: 44ch;
+      margin: 0 auto 22px;
+    }
+
+    .hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--red);
+      color: #ffffff;
+      border: 2px solid var(--red);
+      border-radius: 9999px;
+      padding: 10px 14px 10px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-primary__arrow {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #ffffff;
+      color: var(--red);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      background: #ffffff;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 9999px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    /* ===== CROWD STRIP ===== */
+    .crowd-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(290px, 34vw, 350px);
+      margin-top: 18px;
+      overflow: hidden;
+      border-bottom: 3px solid var(--ink);
+      background: var(--bg);
+    }
+
+    /* Faint black-outline building rectangles with square windows */
+    .crowd-backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.16;
+    }
+
+    /* Individual character wrapper */
+    .crowd-person {
+      position: absolute;
+      transform-origin: bottom center;
+      will-change: transform;
+      pointer-events: none;
+      animation: crowd-walk var(--dur, 7s) ease-in-out var(--delay, -2s) infinite;
+    }
+
+    .crowd-person svg,
+    .crowd-person img {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    /* Depth layers: tight overlap, back rows higher/smaller, front rows lower/larger */
+    .crowd-person[data-row="0"] {
+      z-index: 2;
+      bottom: 42px;
+      width: clamp(84px, 7.6vw, 118px);
+    }
+    .crowd-person[data-row="1"] {
+      z-index: 4;
+      bottom: -8px;
+      width: clamp(92px, 8.4vw, 130px);
+    }
+    .crowd-person[data-row="2"] {
+      z-index: 6;
+      bottom: -44px;
+      width: clamp(102px, 9.2vw, 142px);
+    }
+    .crowd-person[data-row="3"] {
+      z-index: 8;
+      bottom: -56px;
+      width: clamp(112px, 10.2vw, 156px);
+    }
+    .crowd-person[data-row="3"][data-full-legs="true"] {
+      bottom: 0px;
+    }
+
+    /* Limb animations synced to step cycle */
+    .crowd-person .leg-left {
+      transform-origin: 58px 134px;
+      animation: leg-swing-a var(--step-dur, 0.9s) ease-in-out var(--delay, 0s) infinite alternate;
+    }
+    .crowd-person .leg-right {
+      transform-origin: 82px 134px;
+      animation: leg-swing-b var(--step-dur, 0.9s) ease-in-out var(--delay, 0s) infinite alternate;
+    }
+    .crowd-person .arm-left:not(.arm-still) {
+      transform-origin: 44px 70px;
+      animation: arm-swing-b var(--step-dur, 0.9s) ease-in-out var(--delay, 0s) infinite alternate;
+    }
+    .crowd-person .arm-right:not(.arm-still) {
+      transform-origin: 96px 70px;
+      animation: arm-swing-a var(--step-dur, 0.9s) ease-in-out var(--delay, 0s) infinite alternate;
+    }
+
+    @keyframes crowd-walk {
+      0% {
+        transform: translate3d(0, 0, 0) scaleX(var(--dir, 1));
+      }
+      12.5% {
+        transform: translate3d(calc(var(--dx, 40px) * 0.25), -3px, 0) scaleX(var(--dir, 1));
+      }
+      25% {
+        transform: translate3d(calc(var(--dx, 40px) * 0.5), 0, 0) scaleX(var(--dir, 1));
+      }
+      37.5% {
+        transform: translate3d(calc(var(--dx, 40px) * 0.75), -3px, 0) scaleX(var(--dir, 1));
+      }
+      48% {
+        transform: translate3d(var(--dx, 40px), 0, 0) scaleX(var(--dir, 1));
+      }
+      50% {
+        transform: translate3d(var(--dx, 40px), -2px, 0) scaleX(calc(var(--dir, 1) * -1));
+      }
+      62.5% {
+        transform: translate3d(calc(var(--dx, 40px) * 0.75), -3px, 0) scaleX(calc(var(--dir, 1) * -1));
+      }
+      75% {
+        transform: translate3d(calc(var(--dx, 40px) * 0.5), 0, 0) scaleX(calc(var(--dir, 1) * -1));
+      }
+      87.5% {
+        transform: translate3d(calc(var(--dx, 40px) * 0.25), -3px, 0) scaleX(calc(var(--dir, 1) * -1));
+      }
+      98% {
+        transform: translate3d(0, 0, 0) scaleX(calc(var(--dir, 1) * -1));
+      }
+      100% {
+        transform: translate3d(0, 0, 0) scaleX(var(--dir, 1));
+      }
+    }
+
+    @keyframes leg-swing-a {
+      from { transform: rotate(-12deg); }
+      to   { transform: rotate(12deg); }
+    }
+    @keyframes leg-swing-b {
+      from { transform: rotate(12deg); }
+      to   { transform: rotate(-12deg); }
+    }
+    @keyframes arm-swing-a {
+      from { transform: rotate(-8deg); }
+      to   { transform: rotate(8deg); }
+    }
+    @keyframes arm-swing-b {
+      from { transform: rotate(8deg); }
+      to   { transform: rotate(-8deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .crowd-person,
+      .crowd-person .leg-left,
+      .crowd-person .leg-right,
+      .crowd-person .arm-left,
+      .crowd-person .arm-right {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <div class="hero__content">
+      <h1 class="hero__title">FIND YOUR <span>PEER.</span></h1>
+      <p class="hero__subtitle">
+        Meet Everybody Around You, Make new Friends You Havn't Met Yet
+      </p>
+    </div>
+
+    <div class="crowd-stage" id="crowd-stage" aria-label="Animated illustrated campus crowd">
+      <!-- Faint black-outline building rectangles with square windows -->
+      <svg class="crowd-backdrop" viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax slice" fill="none" stroke="#000" stroke-width="2.2">
+        <rect x="24" y="34" width="110" height="306" />
+        <rect x="42" y="54" width="18" height="18" />
+        <rect x="72" y="54" width="18" height="18" />
+        <rect x="102" y="54" width="18" height="18" />
+        <rect x="42" y="84" width="18" height="18" />
+        <rect x="72" y="84" width="18" height="18" />
+        <rect x="102" y="84" width="18" height="18" />
+
+        <rect x="160" y="72" width="140" height="268" />
+        <rect x="180" y="92" width="20" height="20" />
+        <rect x="218" y="92" width="20" height="20" />
+        <rect x="256" y="92" width="20" height="20" />
+        <rect x="180" y="124" width="20" height="20" />
+        <rect x="218" y="124" width="20" height="20" />
+        <rect x="256" y="124" width="20" height="20" />
+
+        <rect x="850" y="64" width="150" height="276" />
+        <rect x="872" y="86" width="22" height="22" />
+        <rect x="912" y="86" width="22" height="22" />
+        <rect x="952" y="86" width="22" height="22" />
+        <rect x="872" y="122" width="22" height="22" />
+        <rect x="912" y="122" width="22" height="22" />
+
+        <rect x="1025" y="22" width="140" height="318" />
+        <rect x="1046" y="44" width="20" height="20" />
+        <rect x="1084" y="44" width="20" height="20" />
+        <rect x="1122" y="44" width="20" height="20" />
+        <rect x="1046" y="78" width="20" height="20" />
+        <rect x="1084" y="78" width="20" height="20" />
+        <rect x="1122" y="78" width="20" height="20" />
+      </svg>
+    </div>
+  </section>
+
+  <script>
+    /**
+     * CHARACTER ARRAY (4 tight overlapping rows, ~22% red accent)
+     * To swap in your own illustrations, add `imgSrc: "path/to/character.png"` (or .svg)
+     * to any entry and uncomment the imgSrc check in buildCharacterSVG().
+     */
+    const CROWD_CHARACTERS = [
+      // Row 0 (Back row — head + torso visible)
+      { x: -2, row: 0, hair: "hat", face: "glasses", shirt: "white", pants: "black", shoe: "black", pose: "sides", accent: false },
+      { x: 5, row: 0, hair: "bald", face: "beard", shirt: "jacket", pants: "black", shoe: "black", pose: "pockets", accent: false },
+      { x: 12, row: 0, hair: "bun", face: "none", shirt: "white", pants: "black", shoe: "red", pose: "wave", accent: true },
+      { x: 19, row: 0, hair: "curly", face: "glasses", shirt: "black", pants: "white", shoe: "black", pose: "sides", accent: false },
+      { x: 26, row: 0, hair: "cap", face: "mustache", shirt: "striped", pants: "black", shoe: "black", pose: "chin", accent: false },
+      { x: 33, row: 0, hair: "afro", face: "none", shirt: "black", pants: "black", shoe: "red", pose: "sides", accent: true },
+      { x: 40, row: 0, hair: "hijab", face: "glasses", shirt: "black", pants: "white", shoe: "black", pose: "crossed", accent: false },
+      { x: 47, row: 0, hair: "bald", face: "sunglasses", shirt: "white", pants: "black", shoe: "black", pose: "sides", accent: false },
+      { x: 54, row: 0, hair: "curly", face: "none", shirt: "black", pants: "red", shoe: "black", pose: "wave", accent: true },
+      { x: 61, row: 0, hair: "hat", face: "beard", shirt: "jacket", pants: "black", shoe: "black", pose: "pockets", accent: false },
+      { x: 68, row: 0, hair: "hijab", face: "glasses", shirt: "black", pants: "black", shoe: "black", pose: "sides", accent: false },
+      { x: 75, row: 0, hair: "bun", face: "none", shirt: "white", pants: "black", shoe: "red", pose: "chin", accent: true },
+      { x: 82, row: 0, hair: "cap", face: "beard", shirt: "black", pants: "white", shoe: "black", pose: "sides", accent: false },
+      { x: 89, row: 0, hair: "curly", face: "sunglasses", shirt: "striped", pants: "black", shoe: "black", pose: "sides", accent: false },
+
+      // Row 1 (Mid-back)
+      { x: 1, row: 1, hair: "curly", face: "beard", shirt: "white", pants: "black", shoe: "black", pose: "mug", accent: false },
+      { x: 9, row: 1, hair: "bun", face: "glasses", shirt: "black", pants: "red", shoe: "black", pose: "sides", accent: true },
+      { x: 17, row: 1, hair: "cap", face: "none", shirt: "striped", pants: "black", shoe: "black", pose: "phone", accent: false },
+      { x: 25, row: 1, hair: "afro", face: "sunglasses", shirt: "black", pants: "white", shoe: "black", pose: "crossed", accent: false },
+      { x: 33, row: 1, hair: "bald", face: "eyepatch", shirt: "white", pants: "black", shoe: "red", pose: "pockets", accent: false },
+      { x: 41, row: 1, hair: "curly", face: "none", shirt: "white", pants: "black", shoe: "black", pose: "wave", accent: true },
+      { x: 49, row: 1, hair: "hat", face: "mustache", shirt: "jacket", pants: "black", shoe: "black", pose: "chin", accent: false },
+      { x: 57, row: 1, hair: "bun", face: "none", shirt: "black", pants: "white", shoe: "black", pose: "sides", accent: false },
+      { x: 65, row: 1, hair: "hijab", face: "sunglasses", shirt: "white", pants: "black", shoe: "red", pose: "mug", accent: true },
+      { x: 73, row: 1, hair: "curly", face: "beard", shirt: "black", pants: "black", shoe: "black", pose: "shoulder", accent: false },
+      { x: 81, row: 1, hair: "cap", face: "none", shirt: "white", pants: "black", shoe: "black", pose: "sides", accent: false },
+      { x: 89, row: 1, hair: "hat", face: "glasses", shirt: "black", pants: "red", shoe: "black", pose: "pockets", accent: false },
+
+      // Row 2 (Mid-front)
+      { x: -1, row: 2, hair: "hat", face: "none", shirt: "black", pants: "white", shoe: "black", pose: "phone", accent: false },
+      { x: 8, row: 2, hair: "curly", face: "beard", shirt: "white", pants: "black", shoe: "black", pose: "mug", accent: false },
+      { x: 17, row: 2, hair: "bun", face: "glasses", shirt: "striped", pants: "black", shoe: "red", pose: "wave", accent: true },
+      { x: 26, row: 2, hair: "afro", face: "none", shirt: "jacket", pants: "black", shoe: "black", pose: "pockets", accent: false },
+      { x: 35, row: 2, hair: "cap", face: "glasses", shirt: "black", pants: "white", shoe: "black", pose: "phone", accent: false },
+      { x: 44, row: 2, hair: "curly", face: "none", shirt: "white", pants: "red", shoe: "black", pose: "shoulder", accent: true },
+      { x: 53, row: 2, hair: "bald", face: "mustache", shirt: "jacket", pants: "black", shoe: "black", pose: "crossed", accent: false },
+      { x: 62, row: 2, hair: "hat", face: "glasses", shirt: "striped", pants: "black", shoe: "red", pose: "chin", accent: true },
+      { x: 71, row: 2, hair: "afro", face: "beard", shirt: "white", pants: "black", shoe: "black", pose: "phone", accent: true },
+      { x: 80, row: 2, hair: "curly", face: "eyepatch", shirt: "black", pants: "white", shoe: "black", pose: "sides", accent: false },
+      { x: 89, row: 2, hair: "hijab", face: "glasses", shirt: "black", pants: "black", shoe: "black", pose: "mug", accent: false },
+
+      // Row 3 (Front row — cropped at thighs/knees + some full legs & feet)
+      { x: 2, row: 3, hair: "bun", face: "none", shirt: "black", pants: "white", shoe: "black", pose: "sides", fullLegs: true, accent: false },
+      { x: 15, row: 3, hair: "hat", face: "beard", shirt: "jacket", pants: "black", shoe: "red", pose: "pockets", fullLegs: false, accent: false },
+      { x: 29, row: 3, hair: "curly", face: "glasses", shirt: "black", pants: "black", shoe: "black", pose: "mug", fullLegs: true, accent: true },
+      { x: 43, row: 3, hair: "afro", face: "none", shirt: "striped", pants: "red", shoe: "black", pose: "wave", fullLegs: false, accent: false },
+      { x: 57, row: 3, hair: "cap", face: "mustache", shirt: "jacket", pants: "black", shoe: "black", pose: "phone", fullLegs: true, accent: false },
+      { x: 71, row: 3, hair: "bald", face: "glasses", shirt: "white", pants: "black", shoe: "red", pose: "shoulder", fullLegs: false, accent: false },
+      { x: 85, row: 3, hair: "bun", face: "sunglasses", shirt: "white", pants: "black", shoe: "black", pose: "crossed", fullLegs: true, accent: false },
+    ];
+
+    function buildArm(side, pose, sleeveFill) {
+      const ink = "#000000";
+      const white = "#FFFFFF";
+      const isLeft = side === "left";
+
+      // Static/held poses
+      if (pose === "mug" && !isLeft) {
+        return `<g class="arm-right arm-still">
+          <path d="M96 70 L114 96 L100 112" stroke="${ink}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M96 70 L114 96 L100 112" stroke="${sleeveFill}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="99" cy="112" r="6.5" fill="${white}" stroke="${ink}" stroke-width="2.6"/>
+          <rect x="82" y="102" width="14" height="16" rx="2" fill="${white}" stroke="${ink}" stroke-width="2.4"/>
+          <path d="M96 106 C101 106 101 114 96 114" fill="none" stroke="${ink}" stroke-width="2.2"/>
+        </g>`;
+      }
+
+      if (pose === "phone" && isLeft) {
+        return `<g class="arm-left arm-still">
+          <path d="M44 70 L28 96 L38 78" stroke="${ink}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M44 70 L28 96 L38 78" stroke="${sleeveFill}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="38" cy="78" r="6" fill="${white}" stroke="${ink}" stroke-width="2.6"/>
+          <rect x="24" y="62" width="11" height="19" rx="2" fill="${white}" stroke="${ink}" stroke-width="2.4" transform="rotate(-12 29 71)"/>
+        </g>`;
+      }
+
+      if (pose === "wave" && !isLeft) {
+        return `<g class="arm-right">
+          <path d="M96 70 L114 48 L118 28" stroke="${ink}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M96 70 L114 48 L118 28" stroke="${sleeveFill}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="118" cy="25" r="7" fill="${white}" stroke="${ink}" stroke-width="2.6"/>
+        </g>`;
+      }
+
+      if (pose === "chin" && !isLeft) {
+        return `<g class="arm-right">
+          <path d="M96 70 L112 90 L78 58" stroke="${ink}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M96 70 L112 90 L78 58" stroke="${sleeveFill}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="77" cy="57" r="6.5" fill="${white}" stroke="${ink}" stroke-width="2.6"/>
+        </g>`;
+      }
+
+      if (pose === "shoulder" && !isLeft) {
+        return `<g class="arm-right">
+          <path d="M96 70 L124 66 L136 72" stroke="${ink}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M96 70 L124 66 L136 72" stroke="${sleeveFill}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="136" cy="72" r="6.5" fill="${white}" stroke="${ink}" stroke-width="2.6"/>
+        </g>`;
+      }
+
+      if (pose === "pockets") {
+        const sx = isLeft ? 44 : 96;
+        const ex = isLeft ? 32 : 108;
+        const hx = isLeft ? 47 : 93;
+        return `<g class="${isLeft ? "arm-left" : "arm-right"}">
+          <path d="M${sx} 70 L${ex} 98 L${hx} 122" stroke="${ink}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M${sx} 70 L${ex} 98 L${hx} 122" stroke="${sleeveFill}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </g>`;
+      }
+
+      if (pose === "crossed") {
+        const sx = isLeft ? 44 : 96;
+        const ex = isLeft ? 34 : 106;
+        const hx = isLeft ? 84 : 56;
+        const hy = isLeft ? 94 : 98;
+        return `<g class="${isLeft ? "arm-left" : "arm-right"}">
+          <path d="M${sx} 70 L${ex} 94 L${hx} ${hy}" stroke="${ink}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M${sx} 70 L${ex} 94 L${hx} ${hy}" stroke="${sleeveFill}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="${hx}" cy="${hy}" r="6" fill="${white}" stroke="${ink}" stroke-width="2.5"/>
+        </g>`;
+      }
+
+      // Default: arms down at sides
+      const sx = isLeft ? 44 : 96;
+      const hx = isLeft ? 34 : 106;
+      return `<g class="${isLeft ? "arm-left" : "arm-right"}">
+        <path d="M${sx} 70 L${hx} 122" stroke="${ink}" stroke-width="13" stroke-linecap="round" fill="none"/>
+        <path d="M${sx} 70 L${hx} 122" stroke="${sleeveFill}" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+        <circle cx="${hx}" cy="126" r="6.5" fill="${white}" stroke="${ink}" stroke-width="2.6"/>
+      </g>`;
+    }
+
+    function buildCharacterSVG(c) {
+      // SWAP ILLUSTRATION HERE:
+      // if (c.imgSrc) return `<img src="${c.imgSrc}" alt="" loading="lazy" />`;
+
+      const red = "#CC0000";
+      const ink = "#000000";
+      const white = "#FFFFFF";
+      const hairFill = c.accent ? red : ink;
+      const bodyFill = c.accent && c.shirt === "black" ? red : c.shirt === "black" ? ink : white;
+      const sleeveFill = bodyFill;
+      const pantsFill = c.pants === "red" ? red : c.pants === "white" ? white : ink;
+      const shoeFill = c.shoe === "red" ? red : ink;
+
+      let hairSvg = `<path d="M48 34 C48 10 92 10 92 34 C82 24 58 24 48 34 Z" fill="${hairFill}" stroke="${ink}" stroke-width="2.8"/>`;
+      if (c.hair === "afro") {
+        hairSvg = `<circle cx="70" cy="32" r="27" fill="${hairFill}" stroke="${ink}" stroke-width="2.8"/>`;
+      } else if (c.hair === "curly") {
+        hairSvg = `<path d="M44 38 C38 22 50 8 70 10 C90 8 102 22 96 38 C90 28 50 28 44 38 Z" fill="${hairFill}" stroke="${ink}" stroke-width="2.8"/>`;
+      } else if (c.hair === "bun") {
+        hairSvg = `<circle cx="70" cy="12" r="9" fill="${hairFill}" stroke="${ink}" stroke-width="2.6"/><path d="M48 34 C48 14 92 14 92 34 Z" fill="${hairFill}" stroke="${ink}" stroke-width="2.8"/>`;
+      } else if (c.hair === "hijab") {
+        hairSvg = `<path d="M42 44 C40 12 100 12 98 44 L102 72 H38 Z" fill="${hairFill}" stroke="${ink}" stroke-width="2.8"/>`;
+      } else if (c.hair === "cap") {
+        hairSvg = `<path d="M46 28 C48 12 92 12 94 28 Z" fill="${hairFill}" stroke="${ink}" stroke-width="2.8"/><path d="M44 28 H104" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/>`;
+      } else if (c.hair === "hat") {
+        hairSvg = `<ellipse cx="70" cy="27" rx="32" ry="5" fill="${hairFill}" stroke="${ink}" stroke-width="2.6"/><path d="M52 26 L56 10 H84 L88 26 Z" fill="${hairFill}" stroke="${ink}" stroke-width="2.6"/>`;
+      } else if (c.hair === "bald") {
+        hairSvg = `<path d="M56 18 Q70 13 82 18" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`;
+      }
+
+      let faceExtras = "";
+      if (c.face === "glasses") {
+        faceExtras += `<circle cx="62" cy="40" r="6" fill="none" stroke="${ink}" stroke-width="2"/><circle cx="78" cy="40" r="6" fill="none" stroke="${ink}" stroke-width="2"/><line x1="68" y1="40" x2="72" y2="40" stroke="${ink}" stroke-width="2"/>`;
+      } else if (c.face === "sunglasses") {
+        faceExtras += `<rect x="55" y="35" width="13" height="9" rx="2" fill="${ink}"/><rect x="72" y="35" width="13" height="9" rx="2" fill="${ink}"/><line x1="68" y1="39" x2="72" y2="39" stroke="${ink}" stroke-width="2"/>`;
+      } else if (c.face === "eyepatch") {
+        faceExtras += `<line x1="50" y1="32" x2="90" y2="44" stroke="${ink}" stroke-width="2"/><circle cx="78" cy="40" r="5.5" fill="${ink}"/>`;
+      } else if (c.face === "beard") {
+        faceExtras += `<path d="M51 44 C51 64 89 64 89 44 C84 50 56 50 51 44 Z" fill="${hairFill}"/>`;
+      } else if (c.face === "mustache") {
+        faceExtras += `<path d="M60 49 Q65 45 70 49 Q75 45 80 49" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>`;
+      }
+
+      let torsoDetails = "";
+      if (c.shirt === "striped") {
+        torsoDetails = `<line x1="46" y1="84" x2="94" y2="84" stroke="${ink}" stroke-width="2.4"/><line x1="45" y1="98" x2="95" y2="98" stroke="${ink}" stroke-width="2.4"/><line x1="45" y1="112" x2="95" y2="112" stroke="${ink}" stroke-width="2.4"/>`;
+      } else if (c.shirt === "jacket") {
+        torsoDetails = `<path d="M60 64 V134 M80 64 V134" stroke="${ink}" stroke-width="2.6"/><path d="M60 64 L66 80 M80 64 L74 80" stroke="${ink}" stroke-width="2.4"/>`;
+      }
+
+      return `
+        <svg viewBox="0 0 140 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Left & Right Legs + Shoes -->
+          <g class="leg-left">
+            <rect x="50" y="132" width="16" height="82" rx="6" fill="${pantsFill}" stroke="${ink}" stroke-width="3"/>
+            <path d="M46 212 H68 C73 212 75 224 68 224 H46 Z" fill="${shoeFill}" stroke="${ink}" stroke-width="2.8"/>
+          </g>
+          <g class="leg-right">
+            <rect x="74" y="132" width="16" height="82" rx="6" fill="${pantsFill}" stroke="${ink}" stroke-width="3"/>
+            <path d="M72 212 H94 C99 212 101 224 94 224 H72 Z" fill="${shoeFill}" stroke="${ink}" stroke-width="2.8"/>
+          </g>
+
+          <!-- Left Arm -->
+          ${buildArm("left", c.pose, sleeveFill)}
+
+          <!-- Torso -->
+          <g class="torso">
+            <path d="M44 74 C44 62 96 62 96 74 L98 136 H42 Z" fill="${bodyFill}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+            ${torsoDetails}
+          </g>
+
+          <!-- Right Arm -->
+          ${buildArm("right", c.pose, sleeveFill)}
+
+          <!-- Head -->
+          <g class="head">
+            ${hairSvg}
+            <circle cx="70" cy="40" r="19" fill="${white}" stroke="${ink}" stroke-width="2.8"/>
+            <circle cx="63" cy="40" r="2.2" fill="${ink}"/>
+            <circle cx="77" cy="40" r="2.2" fill="${ink}"/>
+            <path d="M65 50 Q70 54 75 50" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>
+            ${faceExtras}
+          </g>
+        </svg>
+      `;
+    }
+
+    const stage = document.getElementById("crowd-stage");
+    const rand = (min, max) => Math.random() * (max - min) + min;
+
+    CROWD_CHARACTERS.forEach((char) => {
+      const el = document.createElement("div");
+      el.className = "crowd-person";
+      el.dataset.row = String(char.row);
+      if (char.fullLegs) el.dataset.fullLegs = "true";
+      el.style.left = `${char.x}%`;
+
+      const dir = Math.random() > 0.5 ? 1 : -1;
+      const dist = Math.round(rand(20, 80));
+      const rowSpeed = 1 - char.row * 0.12;
+      const dur = (rand(4.5, 9.5) * rowSpeed).toFixed(2);
+      const stepDur = (rand(0.7, 1.05) * rowSpeed).toFixed(2);
+      const delay = (-rand(0, Number(dur))).toFixed(2);
+
+      el.style.setProperty("--dir", String(dir));
+      el.style.setProperty("--dx", `${dir * dist}px`);
+      el.style.setProperty("--dur", `${dur}s`);
+      el.style.setProperty("--step-dur", `${stepDur}s`);
+      el.style.setProperty("--delay", `${delay}s`);
+
+      el.innerHTML = buildCharacterSVG(char);
+      stage.appendChild(el);
+    });
+  </script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import Modal from '../common/Modal';
 import LoginForm from './LoginForm';
 import SignupForm from './SignupForm';
@@ -76,3 +76,4 @@ export default function AuthModal() {
     </>
   );
 }
+

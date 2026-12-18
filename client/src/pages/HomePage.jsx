@@ -9,7 +9,7 @@ import Avatar from '../components/common/Avatar';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 
-export default function HomePage({ onSelectUser, onSelectEvent, activeCategory, setActiveCategory }) {
+export default function HomePage({ onSelectUser, onSelectEvent, activeCategory, setActiveCategory, showHero = true }) {
   const { user, openAuthModal } = useAuth();
 
   const [posts, setPosts] = useState([]);
@@ -62,8 +62,8 @@ export default function HomePage({ onSelectUser, onSelectEvent, activeCategory, 
 
   return (
     <div className="layout-content">
-      {/* Featured Event Hero Banner */}
-      <HeroEventBanner onSelectEvent={onSelectEvent} />
+      {/* Featured Event Hero Banner (hidden when rendered full-width above the 2-column grid) */}
+      {showHero && <HeroEventBanner onSelectEvent={onSelectEvent} />}
 
       {/* "What's happening on campus?" Create Post Bar */}
       <div

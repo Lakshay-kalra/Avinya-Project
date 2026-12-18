@@ -1,38 +1,42 @@
 :root {
-  /* UConnect Official Global Design Tokens */
-  --background: #050608;
-  --background-secondary: #0B0F14;
-  --surface: #11161D;
-  --card: #151B23;
-  --card-hover: #1A222C;
-  --input: #0F141B;
+  /* UConnect Global Crimson Editorial Design System */
+  --background: #FFFFFF;
+  --background-secondary: #F7F7F7;
+  --surface: #F2F2F2;
+  --card: #FFFFFF;
+  --card-hover: #F7F7F7;
+  --input: #FFFFFF;
+  --dark-surface: #171717;
+  --dark-border: #292929;
 
-  --border: #252C36;
-  --border-hover: #343D49;
-  --border-focus: #EF2B2D;
+  --border: #E5E5E5;
+  --border-hover: #CCCCCC;
+  --border-focus: #C90012;
 
-  --text-primary: #F8FAFC;
-  --text-secondary: #CBD5E1;
-  --text-muted: #94A3B8;
-  --text-disabled: #64748B;
+  --text-primary: #111111;
+  --text-secondary: #555555;
+  --text-muted: #888888;
+  --text-disabled: #AAAAAA;
 
-  /* Primary Brand: UConnect Red */
-  --primary: #EF2B2D;
-  --primary-hover: #FF3B3D;
-  --primary-active: #C91F22;
-  --primary-soft: rgba(239, 43, 45, 0.12);
-  --primary-glow: rgba(239, 43, 45, 0.28);
-  --primary-rgb: 239, 43, 45;
+  /* Primary Accent: Crimson Red */
+  --primary: #C90012;
+  --primary-hover: #A8000D;
+  --primary-active: #8A000B;
+  --primary-soft: #FFF0F1;
+  --primary-glow: rgba(201, 0, 18, 0.18);
+  --primary-rgb: 201, 0, 18;
 
   /* Semantic Colors */
-  --success: #22C55E;
-  --warning: #F59E0B;
-  --error: #EF4444;
-  --info: #3B82F6;
+  --success: #16A34A;
+  --warning: #D97706;
+  --error: #C90012;
+  --info: #111111;
 
-  /* Optional Selective Accent (Clubs & Events Highlights Only) */
-  --event-accent: #E8F23A;
-  --event-accent-glow: rgba(232, 242, 58, 0.25);
+  /* Editorial Highlights */
+  --gold: #C90012;
+  --taupe: #555555;
+  --event-accent: #C90012;
+  --event-accent-glow: rgba(201, 0, 18, 0.18);
 
   /* Semantic Aliases for Global UI Elements */
   --bg-primary: var(--background);
@@ -40,60 +44,91 @@
   --bg-card: var(--card);
   --bg-card-hover: var(--card-hover);
   --bg-input: var(--input);
-  --bg-overlay: rgba(5, 6, 8, 0.85);
+  --bg-overlay: rgba(17, 17, 17, 0.72);
 
   --border-color: var(--border);
 
-  --nav-selected: var(--primary-soft);
-  --nav-selected-border: rgba(239, 43, 45, 0.35);
+  --nav-selected: #C90012;
+  --nav-selected-border: #C90012;
 
   --accent: var(--primary);
   --accent-hover: var(--primary-hover);
   --accent-active: var(--primary-active);
   --accent-light: var(--primary-soft);
   --accent-glow: var(--primary-glow);
-  --accent-rgb: 239, 43, 45;
+  --accent-rgb: 201, 0, 18;
 
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 26px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
   --radius-full: 9999px;
 
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.7);
-  --shadow-accent: 0 8px 24px var(--accent-glow);
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.12);
+  --shadow-accent: 0 6px 18px var(--accent-glow);
 
-  --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'IBM Plex Mono', 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-body: 'IBM Plex Mono', 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
 
   --navbar-height: 72px;
   --mobile-nav-height: 64px;
 }
 
+[data-theme='dark'] {
+  --background: #111111;
+  --background-secondary: #171717;
+  --surface: #222222;
+  --card: #171717;
+  --card-hover: #222222;
+  --input: #111111;
+
+  --border: #292929;
+  --border-hover: #3D3D3D;
+  --border-focus: #C90012;
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #CCCCCC;
+  --text-muted: #888888;
+  --text-disabled: #555555;
+
+  --primary: #C90012;
+  --primary-hover: #A8000D;
+  --primary-active: #8A000B;
+  --primary-soft: rgba(201, 0, 18, 0.18);
+  --primary-glow: rgba(201, 0, 18, 0.28);
+
+  --bg-primary: var(--background);
+  --bg-secondary: var(--background-secondary);
+  --bg-card: var(--card);
+  --bg-card-hover: var(--card-hover);
+  --bg-input: var(--input);
+  --bg-overlay: rgba(0, 0, 0, 0.85);
+}
+
 [data-theme='light'] {
-  --background: #F8FAFC;
-  --background-secondary: #F1F5F9;
-  --surface: #E2E8F0;
+  --background: #FFFFFF;
+  --background-secondary: #F7F7F7;
+  --surface: #F2F2F2;
   --card: #FFFFFF;
-  --card-hover: #F8FAFC;
+  --card-hover: #F7F7F7;
   --input: #FFFFFF;
 
-  --border: #E2E8F0;
-  --border-hover: #CBD5E1;
-  --border-focus: #EF2B2D;
+  --border: #E5E5E5;
+  --border-hover: #CCCCCC;
+  --border-focus: #C90012;
 
-  --text-primary: #050608;
-  --text-secondary: #334155;
-  --text-muted: #64748B;
-  --text-disabled: #94A3B8;
+  --text-primary: #111111;
+  --text-secondary: #555555;
+  --text-muted: #888888;
+  --text-disabled: #AAAAAA;
 
-  --primary: #EF2B2D;
-  --primary-hover: #FF3B3D;
-  --primary-active: #C91F22;
-  --primary-soft: rgba(239, 43, 45, 0.1);
-  --primary-glow: rgba(239, 43, 45, 0.2);
+  --primary: #C90012;
+  --primary-hover: #A8000D;
+  --primary-active: #8A000B;
+  --primary-soft: #FFF0F1;
+  --primary-glow: rgba(201, 0, 18, 0.18);
 
   --bg-primary: var(--background);
   --bg-secondary: var(--background-secondary);
@@ -236,7 +271,7 @@ button, input, textarea, select {
 }
 
 .glass-nav {
-  background: rgba(11, 15, 20, 0.90);
+  background: var(--background);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-color);
@@ -266,15 +301,15 @@ button, input, textarea, select {
 
 .btn-primary {
   background-color: var(--primary);
-  color: #ffffff;
-  font-weight: 600;
-  box-shadow: 0 4px 14px var(--primary-soft);
+  color: #FFFFFF;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(201, 0, 18, 0.18);
 }
 
 .btn-primary:hover {
   background-color: var(--primary-hover);
-  color: #ffffff;
-  box-shadow: 0 6px 18px rgba(239, 43, 45, 0.35);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(201, 0, 18, 0.24);
 }
 
 .btn-primary:active {
@@ -474,7 +509,7 @@ button, input, textarea, select {
 
 @keyframes pulseGlow {
   0%, 100% { box-shadow: 0 0 15px var(--accent-glow); }
-  50% { box-shadow: 0 0 25px rgba(239, 43, 45, 0.45); }
+  50% { box-shadow: 0 0 25px rgba(185, 157, 114, 0.38); }
 }
 
 .animate-fade-in {
@@ -698,9 +733,7 @@ button, input, textarea, select {
 }
 
 .clubs-hero-title span {
-  background: linear-gradient(135deg, #ffffff 40%, var(--event-accent) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--primary);
 }
 
 .clubs-hero-subtitle {
@@ -1442,3 +1475,77 @@ button, input, textarea, select {
   border-bottom-color: var(--accent);
 }
 
+
+
+/* ========================================================
+   HOMEPAGE REDESIGN: FULL-WIDTH HERO & 2-COLUMN FEED
+   ======================================================== */
+
+.home-shell {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: calc(var(--navbar-height) + 24px) 24px 60px 24px;
+  width: 100%;
+  flex: 1;
+}
+
+.home-columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  width: 100%;
+}
+
+.hero-event-banner {
+  width: 100%;
+  min-height: 420px;
+}
+
+.hero-event-banner__inner {
+  min-height: 420px;
+  padding: 36px 40px;
+}
+
+.hero-event-banner__title {
+  font-size: clamp(26px, 3.2vw, 38px);
+}
+
+@media (max-width: 1200px) {
+  .home-columns {
+    flex-direction: column;
+  }
+
+  .home-columns .layout-rightbar {
+    display: flex !important;
+    position: static;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .hero-event-banner,
+  .hero-event-banner__inner {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 900px) {
+  .home-shell {
+    padding: calc(var(--navbar-height) + 16px) 16px calc(var(--mobile-nav-height) + 24px) 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-shell {
+    padding: calc(var(--navbar-height) + 12px) 12px calc(var(--mobile-nav-height) + 24px) 12px;
+  }
+
+  .hero-event-banner,
+  .hero-event-banner__inner {
+    min-height: 320px;
+  }
+
+  .hero-event-banner__inner {
+    padding: 22px 20px;
+  }
+}

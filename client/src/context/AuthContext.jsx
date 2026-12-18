@@ -100,18 +100,14 @@ export function AuthProvider({ children }) {
 
   const quickLoginAs = async (email) => {
     setAuthError(null);
-    try {
-      const res = await api.login({ email, password: 'password123' });
-      if (res.success && res.data) {
-        setAuthToken(res.data.token);
-        setUser(res.data.user);
-        setIsAuthModalOpen(false);
-        return res.data.user;
-      }
-    } catch (err) {
-      console.error('Quick login failed:', err);
-      throw err;
+    const res = await api.login({ email, password: 'password123' });
+    if (res?.success && res.data) {
+      setAuthToken(res.data.token);
+      setUser(res.data.user);
+      setIsAuthModalOpen(false);
+      return res.data.user;
     }
+    throw new Error(res?.message || 'Demo login failed');
   };
 
   const updateUser = (updatedUser) => {

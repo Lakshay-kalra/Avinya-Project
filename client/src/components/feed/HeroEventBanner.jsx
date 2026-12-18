@@ -65,14 +65,13 @@ export default function HeroEventBanner({ onSelectEvent }) {
 
   return (
     <div
-      className="card animate-fade-in"
+      className="card animate-fade-in hero-event-banner"
       style={{
         position: 'relative',
         borderRadius: 'var(--radius-lg)',
         overflow: 'hidden',
-        minHeight: '260px',
         marginBottom: '24px',
-        boxShadow: 'var(--shadow-md)',
+        boxShadow: 'var(--shadow-lg)',
         border: '1px solid var(--border-color)'
       }}
     >
@@ -86,6 +85,7 @@ export default function HeroEventBanner({ onSelectEvent }) {
           width: '100%',
           height: '100%',
           objectFit: 'cover',
+          objectPosition: 'center',
           filter: 'brightness(0.55)',
           transition: 'all 0.5s ease'
         }}
@@ -95,19 +95,17 @@ export default function HeroEventBanner({ onSelectEvent }) {
       <div style={{
         position: 'absolute',
         inset: 0,
-        background: 'linear-gradient(180deg, rgba(7, 9, 14, 0.2) 0%, rgba(7, 9, 14, 0.88) 85%, rgba(7, 9, 14, 0.98) 100%)',
+        background: 'linear-gradient(180deg, rgba(7, 9, 14, 0.25) 0%, rgba(7, 9, 14, 0.78) 60%, rgba(7, 9, 14, 0.96) 100%)',
         zIndex: 1
       }} />
 
       {/* Content Container */}
-      <div style={{
+      <div className="hero-event-banner__inner" style={{
         position: 'relative',
         zIndex: 2,
-        padding: '28px 32px',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'flex-end',
-        minHeight: '260px'
+        justifyContent: 'flex-end'
       }}>
         {/* Top Badges & Controls */}
         <div style={{
@@ -118,12 +116,13 @@ export default function HeroEventBanner({ onSelectEvent }) {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span className="badge" style={{
-              backgroundColor: 'var(--accent)',
-              color: '#ffffff',
+              backgroundColor: '#C90012',
+              color: '#FFFFFF',
+              border: '1px solid #C90012',
               padding: '5px 12px',
               fontWeight: '700',
               fontSize: '11px',
-              boxShadow: '0 0 12px var(--accent-glow)'
+              boxShadow: '0 2px 10px rgba(201, 0, 18, 0.3)'
             }}>
               ★ Featured Event
             </span>
@@ -174,23 +173,22 @@ export default function HeroEventBanner({ onSelectEvent }) {
         </div>
 
         {/* Title and Details */}
-        <div style={{ marginTop: '16px' }}>
-          <h2 style={{
-            fontSize: '24px',
+        <div style={{ marginTop: '24px', maxWidth: '820px' }}>
+          <h2 className="hero-event-banner__title" style={{
             fontWeight: '800',
             color: '#ffffff',
-            marginBottom: '8px',
-            lineHeight: '1.25'
+            marginBottom: '10px',
+            lineHeight: '1.15'
           }}>
             {currentEvent.title}
           </h2>
 
           <p style={{
-            fontSize: '13.5px',
-            color: 'rgba(255, 255, 255, 0.82)',
-            maxWidth: '650px',
-            marginBottom: '16px',
-            lineHeight: '1.4',
+            fontSize: '15px',
+            color: 'rgba(255, 255, 255, 0.86)',
+            maxWidth: '680px',
+            marginBottom: '18px',
+            lineHeight: '1.5',
             display: '-webkit-box',
             WebkitLineClamp: 2,
             WebkitBoxOrient: 'vertical',
@@ -203,10 +201,10 @@ export default function HeroEventBanner({ onSelectEvent }) {
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
-            gap: '18px',
-            marginBottom: '18px',
-            fontSize: '13px',
-            color: 'rgba(255, 255, 255, 0.9)'
+            gap: '20px',
+            marginBottom: '22px',
+            fontSize: '13.5px',
+            color: 'rgba(255, 255, 255, 0.92)'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Calendar size={15} color="var(--accent)" />
@@ -222,7 +220,7 @@ export default function HeroEventBanner({ onSelectEvent }) {
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
             <button
               onClick={() => onSelectEvent(currentEvent)}
               className="btn btn-primary btn-sm"

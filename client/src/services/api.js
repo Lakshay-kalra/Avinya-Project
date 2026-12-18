@@ -132,5 +132,13 @@ export const api = {
   markNotificationsRead: () => request('/notifications/mark-read', { method: 'POST' }),
 
   // Search
-  searchAll: (q) => request(`/search?q=${encodeURIComponent(q)}`)
+  searchAll: (q) => request(`/search?q=${encodeURIComponent(q)}`),
+
+  // Commute & Campus Mobility
+  getCommuteOverview: () => request('/commute/overview'),
+  getCommuteRides: () => request('/commute/rides'),
+  createCommuteRide: (data) => request('/commute/rides', { method: 'POST', body: JSON.stringify(data) }),
+  requestCommuteRide: (slug) => request(`/commute/rides/${slug}/request`, { method: 'POST' }),
+  getCommuteSchedule: () => request('/commute/schedule'),
+  addCommuteSchedule: (data) => request('/commute/schedule', { method: 'POST', body: JSON.stringify(data) }),
 };

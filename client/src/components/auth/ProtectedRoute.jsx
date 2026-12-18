@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { useAuth } from '@/context/AuthContext';
 import LoginPage from '@/pages/LoginPage';
 import { Loader2, GraduationCap } from 'lucide-react';
@@ -28,3 +28,4 @@ export default function ProtectedRoute({ children, fallback }) {
 
   return children;
 }
+

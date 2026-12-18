@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Compass, Users, Layers, Video, MessageSquare, User } from 'lucide-react';
+import { Home, Compass, Users, Layers, Video, MessageSquare, User, Bus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 export default function MobileNav({ activePage, setActivePage }) {
@@ -10,6 +10,7 @@ export default function MobileNav({ activePage, setActivePage }) {
     { id: 'explore', label: 'Explore', icon: Compass },
     { id: 'friends', label: 'Friends', icon: Users },
     { id: 'clubs', label: 'Clubs', icon: Layers },
+    { id: 'commute', label: 'Commute', icon: Bus },
     { id: 'reels', label: 'Reels', icon: Video },
     { id: 'messages', label: 'Chat', icon: MessageSquare },
     { id: 'profile', label: 'Profile', icon: User }
