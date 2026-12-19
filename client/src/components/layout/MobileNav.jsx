@@ -1,17 +1,16 @@
 import React from 'react';
-import { Home, Compass, Users, Layers, Video, MessageSquare, User, Bus } from 'lucide-react';
+import { Home, BookOpen, Layers, Calendar, Bookmark, MessageSquare, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 export default function MobileNav({ activePage, setActivePage }) {
   const { user, openAuthModal } = useAuth();
 
   const navItems = [
-    { id: 'home', label: 'Feed', icon: Home },
-    { id: 'explore', label: 'Explore', icon: Compass },
-    { id: 'friends', label: 'Friends', icon: Users },
+    { id: 'home', label: 'Home', icon: Home },
+    { id: 'knowledge', label: 'Knowledge', icon: BookOpen },
     { id: 'clubs', label: 'Clubs', icon: Layers },
-    { id: 'commute', label: 'Commute', icon: Bus },
-    { id: 'reels', label: 'Reels', icon: Video },
+    { id: 'events', label: 'Events', icon: Calendar },
+    { id: 'saved', label: 'Saved', icon: Bookmark },
     { id: 'messages', label: 'Chat', icon: MessageSquare },
     { id: 'profile', label: 'Profile', icon: User }
   ];

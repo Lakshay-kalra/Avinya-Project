@@ -11,13 +11,11 @@ import postRoutes from './routes/postRoutes.js';
 import clubRoutes from './routes/clubRoutes.js';
 import eventRoutes from './routes/eventRoutes.js';
 import newsRoutes from './routes/newsRoutes.js';
-import foodRoutes from './routes/foodRoutes.js';
-import reelRoutes from './routes/reelRoutes.js';
 import friendRoutes from './routes/friendRoutes.js';
 import messageRoutes from './routes/messageRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
-import commuteRoutes from './routes/commuteRoutes.js';
+import knowledgeRoutes from './routes/knowledgeRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 5050;
@@ -42,13 +40,11 @@ app.use('/api/posts', postRoutes);
 app.use('/api/clubs', clubRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/news', newsRoutes);
-app.use('/api/food', foodRoutes);
-app.use('/api/reels', reelRoutes);
 app.use('/api/friends', friendRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/search', searchRoutes);
-app.use('/api/commute', commuteRoutes);
+app.use('/api/knowledge', knowledgeRoutes);
 
 // Health Check
 app.get('/api/health', (req, res) => {

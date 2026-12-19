@@ -3,8 +3,11 @@ import {
   Compass, 
   Users, 
   Layers, 
-  Utensils, 
-  Video, 
+  BookOpen,
+  Calendar,
+  MapPin,
+  Newspaper,
+  Bookmark,
   MessageSquare, 
   Bell, 
   Search, 
@@ -21,8 +24,7 @@ import {
   Shield,
   Menu,
   X,
-  Home,
-  Bus
+  Home
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -92,13 +94,13 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
 
   const navLinks = [
     { id: 'home', label: 'Home', icon: Home },
-    { id: 'explore', label: 'Explore', icon: Compass },
-    { id: 'friends', label: 'Friends', icon: Users },
+    { id: 'knowledge', label: 'Knowledge', icon: BookOpen },
     { id: 'clubs', label: 'Clubs', icon: Layers },
-    { id: 'food', label: 'Food', icon: Utensils },
-    { id: 'commute', label: 'Commute', icon: Bus },
-    { id: 'reels', label: 'Reels', icon: Video },
-    { id: 'messages', label: 'Messages', icon: MessageSquare }
+    { id: 'events', label: 'Events', icon: Calendar },
+    { id: 'map', label: 'Map', icon: MapPin },
+    { id: 'news', label: 'News', icon: Newspaper },
+    { id: 'messages', label: 'Messages', icon: MessageSquare },
+    { id: 'saved', label: 'Saved', icon: Bookmark }
   ];
 
   const demoAccounts = [

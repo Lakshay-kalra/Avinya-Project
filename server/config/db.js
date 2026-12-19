@@ -332,59 +332,239 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, is_read);
     CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(sender_id, receiver_id);
 
-    CREATE TABLE IF NOT EXISTS commute_shuttles (
+    -- === UCONNECT KNOWLEDGE & EXTENDED PLATFORM TABLES ===
+    CREATE TABLE IF NOT EXISTS subjects (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      code TEXT UNIQUE NOT NULL,
       name TEXT NOT NULL,
-      minutes TEXT NOT NULL,
-      detail TEXT NOT NULL,
-      position TEXT NOT NULL,
-      status TEXT NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS commute_services (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      route TEXT NOT NULL,
-      status TEXT NOT NULL,
-      status_class TEXT NOT NULL,
+      branch TEXT NOT NULL,
+      semester TEXT NOT NULL,
       description TEXT NOT NULL,
-      updated_label TEXT NOT NULL
+      syllabus TEXT,
+      prerequisites TEXT DEFAULT '[]',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
-    CREATE TABLE IF NOT EXISTS commute_rides (
+    CREATE TABLE IF NOT EXISTS subject_units (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      slug TEXT UNIQUE NOT NULL,
-      initials TEXT NOT NULL,
-      name TEXT NOT NULL,
-      role TEXT NOT NULL,
-      route TEXT NOT NULL,
-      origin TEXT NOT NULL,
-      destination TEXT NOT NULL,
-      time_label TEXT NOT NULL,
-      seats_label TEXT NOT NULL,
-      seat_count INTEGER NOT NULL DEFAULT 1,
-      color TEXT NOT NULL,
-      badge TEXT DEFAULT 'Verified driver'
-    );
-
-    CREATE TABLE IF NOT EXISTS commute_schedule (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      slug TEXT UNIQUE NOT NULL,
-      time_label TEXT NOT NULL,
-      duration TEXT NOT NULL,
+      subject_id INTEGER NOT NULL,
+      unit_number INTEGER NOT NULL,
       title TEXT NOT NULL,
-      location TEXT NOT NULL,
-      kind TEXT NOT NULL,
-      color TEXT NOT NULL
+      topics TEXT DEFAULT '[]',
+      FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS subject_follows (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      subject_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(subject_id, user_id),
+      FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS resources (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      subject_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      title TEXT NOT NULL,
+      resource_type TEXT NOT NULL,
+      topic TEXT,
+      description TEXT NOT NULL,
+      url TEXT,
+      file_name TEXT,
+      file_data TEXT,
+      file_size INTEGER DEFAULT 0,
+      is_senior_recommended INTEGER DEFAULT 0,
+      rating_avg REAL DEFAULT 0,
+      rating_count INTEGER DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS resource_reviews (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      resource_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      rating INTEGER NOT NULL CHECK(rating >= 1 AND rating <= 5),
+      review_text TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(resource_id, user_id),
+      FOREIGN KEY (resource_id) REFERENCES resources(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS resource_bookmarks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      resource_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(resource_id, user_id),
+      FOREIGN KEY (resource_id) REFERENCES resources(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS academic_discussions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      subject_id INTEGER,
+      title TEXT NOT NULL,
+      body TEXT NOT NULL,
+      topic TEXT,
+      branch TEXT,
+      semester TEXT,
+      attachment_url TEXT,
+      upvotes_count INTEGER DEFAULT 0,
+      comments_count INTEGER DEFAULT 0,
+      is_senior_recommended INTEGER DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE SET NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS discussion_comments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      discussion_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      parent_id INTEGER,
+      content TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (discussion_id) REFERENCES academic_discussions(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (parent_id) REFERENCES discussion_comments(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS discussion_votes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      discussion_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(discussion_id, user_id),
+      FOREIGN KEY (discussion_id) REFERENCES academic_discussions(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS discussion_bookmarks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      discussion_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(discussion_id, user_id),
+      FOREIGN KEY (discussion_id) REFERENCES academic_discussions(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS guidance_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      student_id INTEGER NOT NULL,
+      senior_id INTEGER NOT NULL,
+      subject_id INTEGER,
+      topic TEXT,
+      message TEXT NOT NULL,
+      status TEXT DEFAULT 'pending',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (senior_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE SET NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS content_reports (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      reporter_id INTEGER NOT NULL,
+      target_type TEXT NOT NULL,
+      target_id INTEGER NOT NULL,
+      reason TEXT NOT NULL,
+      status TEXT DEFAULT 'open',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (reporter_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS user_blocks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      blocker_id INTEGER NOT NULL,
+      blocked_id INTEGER NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(blocker_id, blocked_id),
+      FOREIGN KEY (blocker_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (blocked_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS notification_preferences (
+      user_id INTEGER PRIMARY KEY,
+      social INTEGER DEFAULT 1,
+      academic INTEGER DEFAULT 1,
+      events INTEGER DEFAULT 1,
+      clubs INTEGER DEFAULT 1,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS club_announcements (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      club_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      title TEXT NOT NULL,
+      content TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (club_id) REFERENCES clubs(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS club_discussions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      club_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      content TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (club_id) REFERENCES clubs(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS event_reminders (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      event_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      remind_at TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(event_id, user_id),
+      FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS favourite_locations (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      building_id TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(user_id, building_id),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_subjects_branch_sem ON subjects(branch, semester);
+    CREATE INDEX IF NOT EXISTS idx_resources_subject ON resources(subject_id, resource_type);
+    CREATE INDEX IF NOT EXISTS idx_discussions_subject ON academic_discussions(subject_id, branch);
   `);
 
   // Safe runtime column migrations
-  const userColumns = ['roll_number', 'personal_email', 'phone_number', 'semester', 'email_verified'];
-  for (const col of userColumns) {
+  const userColumns = [
+    ['roll_number', 'TEXT'],
+    ['personal_email', 'TEXT'],
+    ['phone_number', 'TEXT'],
+    ['semester', 'TEXT'],
+    ['email_verified', 'INTEGER DEFAULT 1'],
+    ['academic_interests', "TEXT DEFAULT '[]'"],
+    ['completed_subjects', "TEXT DEFAULT '[]'"],
+    ['expertise_subjects', "TEXT DEFAULT '[]'"],
+    ['is_verified_student', 'INTEGER DEFAULT 0'],
+    ['profile_completed', 'INTEGER DEFAULT 0']
+  ];
+  for (const [col, def] of userColumns) {
     try {
-      db.exec(`ALTER TABLE users ADD COLUMN ${col} TEXT;`);
+      db.exec(`ALTER TABLE users ADD COLUMN ${col} ${def};`);
     } catch {
-      // Column already exists or table freshly created
+      // Column already exists
     }
   }
 }

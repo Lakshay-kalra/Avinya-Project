@@ -1,4 +1,4 @@
-// src/pages/CampusMap.jsx
+﻿// src/pages/CampusMap.jsx
 import React, { useState, useEffect } from "react";
 import {
   MapContainer,
@@ -14,14 +14,14 @@ import Fuse from "fuse.js";
 import "leaflet/dist/leaflet.css";
 
 // src mein assets se import hui hai
-import campusMapImg from "../../assets/university-map.png";
+import campusMapImg from "../assets/university-map.png";
 
 import {
   BUILDINGS,
   GRAPH_NODES,
   findShortestPath,
   convertGpsToPixel,
-} from "../../data/mapData";
+} from "../data/mapData";
 
 // Dimensions of static image in pixels
 const MAP_BOUNDS = [
@@ -153,7 +153,7 @@ export default function CampusMap({ onNavigate }) {
                 border: 0,
                 padding: "6px 12px",
                 borderRadius: 6,
-                background: filterType === type ? "#174b42" : "transparent",
+                background: filterType === type ? "#C90012" : "transparent",
                 color: filterType === type ? "#fff" : "#333",
                 fontWeight: 600,
                 fontSize: 12,
@@ -215,13 +215,13 @@ export default function CampusMap({ onNavigate }) {
           padding: "0 16px",
           borderRadius: 24,
           border: 0,
-          background: "#174b42",
+          background: "#C90012",
           color: "#fff",
           fontWeight: 700,
           boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
         }}
       >
-        📍 Locate Me
+        ðŸ“ Locate Me
       </button>
 
       {/* Wayfinding Drawer */}
@@ -243,7 +243,7 @@ export default function CampusMap({ onNavigate }) {
                 <option key={id} value={id}>{node.name}</option>
               ))}
           </select>
-          <button onClick={handleRouteCompute} style={{ background: "#174b42", color: "#fff", border: 0, borderRadius: 4, padding: "0 12px" }}>
+          <button onClick={handleRouteCompute} style={{ background: "#C90012", color: "#fff", border: 0, borderRadius: 4, padding: "0 12px" }}>
             Go
           </button>
         </div>
@@ -271,16 +271,16 @@ export default function CampusMap({ onNavigate }) {
             onClick={() => setSelectedBuilding(null)}
             style={{ float: "right", border: 0, background: "transparent", fontSize: 18, cursor: "pointer" }}
           >
-            ✕
+            âœ•
           </button>
-          <h2 style={{ margin: "0 0 8px 0", color: "#174b42" }}>{selectedBuilding.name}</h2>
+          <h2 style={{ margin: "0 0 8px 0", color: "#C90012" }}>{selectedBuilding.name}</h2>
           <p style={{ margin: "0 0 12px 0", color: "#555", fontSize: 13 }}>{selectedBuilding.description}</p>
           {selectedBuilding.hallsInside.length > 0 && (
             <div>
               <strong>Halls inside:</strong>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
                 {selectedBuilding.hallsInside.map((hall) => (
-                  <span key={hall} style={{ background: "#e8f1ed", color: "#174b42", padding: "4px 8px", borderRadius: 4, fontSize: 11, fontWeight: 600 }}>
+                  <span key={hall} style={{ background: "#FFF0F1", color: "#C90012", padding: "4px 8px", borderRadius: 4, fontSize: 11, fontWeight: 600 }}>
                     {hall}
                   </span>
                 ))}

@@ -19,12 +19,14 @@ const ExplorePage = lazy(() => import('./pages/ExplorePage'));
 const FriendsPage = lazy(() => import('./pages/FriendsPage'));
 const ClubsPage = lazy(() => import('./pages/ClubsPage'));
 const EventsPage = lazy(() => import('./pages/EventsPage'));
-const FoodPage = lazy(() => import('./pages/FoodPage'));
-const ReelsPage = lazy(() => import('./pages/ReelsPage'));
+const KnowledgePage = lazy(() => import('./pages/KnowledgePage'));
+const CampusMapPage = lazy(() => import('./pages/CampusMapPage'));
+const CampusNewsPage = lazy(() => import('./pages/CampusNewsPage'));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
+const SavedPage = lazy(() => import('./pages/SavedPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const MessagesPage = lazy(() => import('./pages/MessagesPage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
-const CommutePage = lazy(() => import('./pages/CommutePage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const HelpPage = lazy(() => import('./pages/HelpPage'));
 const CopyrightPage = lazy(() => import('./pages/CopyrightPage'));
@@ -327,15 +329,22 @@ function AppContent() {
           />
         )}
 
-        {activePage === 'food' && (
-          <FoodPage />
-        )}
-
-        {activePage === 'reels' && (
-          <ReelsPage
+        {activePage === 'knowledge' && (
+          <KnowledgePage
             onSelectUser={navigateToProfile}
+            onMessageUser={navigateToMessage}
           />
         )}
+
+        {activePage === 'map' && <CampusMapPage />}
+
+        {activePage === 'news' && (
+          <CampusNewsPage onSelectNews={(article) => setSelectedNewsArticle(article)} />
+        )}
+
+        {activePage === 'notifications' && <NotificationsPage />}
+
+        {activePage === 'saved' && <SavedPage onNavigate={setActivePage} />}
 
         {activePage === 'profile' && (
           <ProfilePage
@@ -349,8 +358,6 @@ function AppContent() {
             messageUserId={selectedUserForMessage}
           />
         )}
-
-        {activePage === 'commute' && <CommutePage />}
 
         {activePage === 'search' && (
           <SearchPage

@@ -2,26 +2,26 @@ import React, { useState } from 'react';
 import CircularNavigation from '@/components/ui/cicular-navigation-bar';
 import { 
   Home, 
-  Compass, 
-  Users, 
+  BookOpen, 
   Layers, 
   Calendar, 
-  Utensils, 
-  Video, 
+  MapPin, 
+  Newspaper, 
   MessageSquare,
+  Bookmark,
   Navigation as NavigationIcon,
   Sparkles
 } from 'lucide-react';
 
 const defaultNavItems = [
-  { name: "Feed", icon: Home, href: "#home" },
-  { name: "Directory", icon: Compass, href: "#explore" },
-  { name: "Connections", icon: Users, href: "#friends" },
+  { name: "Home", icon: Home, href: "#home" },
+  { name: "Knowledge", icon: BookOpen, href: "#knowledge" },
   { name: "Clubs", icon: Layers, href: "#clubs" },
   { name: "Events", icon: Calendar, href: "#events" },
-  { name: "Food", icon: Utensils, href: "#food" },
-  { name: "Reels", icon: Video, href: "#reels" },
+  { name: "Map", icon: MapPin, href: "#map" },
+  { name: "News", icon: Newspaper, href: "#news" },
   { name: "Messages", icon: MessageSquare, href: "#messages" },
+  { name: "Saved", icon: Bookmark, href: "#saved" },
 ];
 
 export default function BottomLeftCircularNav({ onNavigate, navItems = defaultNavItems }) {

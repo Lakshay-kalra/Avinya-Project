@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { db } from '../config/db.js';
 import { JWT_SECRET } from '../middleware/auth.js';
 import { generateAndSaveOTP, verifyEmailOTP, isEmailVerified } from '../services/otpService.js';
+import { enrichUserAcademic } from '../utils/academic.js';
 
 const UNIVERSITY_EMAIL_DOMAIN = process.env.UNIVERSITY_EMAIL_DOMAIN || 'chitkara.edu.in';
 
@@ -54,27 +55,35 @@ function validateUniversityEmail(email) {
  */
 function formatUserResponse(userRecord) {
   if (!userRecord) return null;
+  const enriched = enrichUserAcademic(userRecord);
   return {
-    id: userRecord.id,
-    name: userRecord.name || userRecord.full_name,
-    full_name: userRecord.name || userRecord.full_name,
-    email: userRecord.email,
-    university_email: userRecord.email,
-    personal_email: userRecord.personal_email || '',
-    student_id: userRecord.student_id || userRecord.roll_number,
-    roll_number: userRecord.student_id || userRecord.roll_number,
-    phone_number: userRecord.phone_number || '',
-    branch: userRecord.branch,
-    year: userRecord.year,
-    semester: userRecord.semester || '',
-    bio: userRecord.bio || 'UConnect member',
-    avatar: userRecord.avatar,
-    cover_image: userRecord.cover_image,
-    skills: typeof userRecord.skills === 'string' ? JSON.parse(userRecord.skills || '[]') : (userRecord.skills || []),
-    interests: typeof userRecord.interests === 'string' ? JSON.parse(userRecord.interests || '[]') : (userRecord.interests || []),
-    role: userRecord.role || 'student',
-    email_verified: Boolean(userRecord.email_verified),
-    created_at: userRecord.created_at
+    id: enriched.id,
+    name: enriched.name || enriched.full_name,
+    full_name: enriched.name || enriched.full_name,
+    email: enriched.email,
+    university_email: enriched.email,
+    personal_email: enriched.personal_email || '',
+    student_id: enriched.student_id || enriched.roll_number,
+    roll_number: enriched.student_id || enriched.roll_number,
+    phone_number: enriched.phone_number || '',
+    branch: enriched.branch,
+    year: enriched.year,
+    semester: enriched.semester || '',
+    semester_num: enriched.semester_num,
+    is_senior: enriched.is_senior,
+    is_verified_student: enriched.is_verified_student,
+    profile_completed: enriched.profile_completed,
+    bio: enriched.bio || 'UConnect member',
+    avatar: enriched.avatar,
+    cover_image: enriched.cover_image,
+    skills: enriched.skills,
+    interests: enriched.interests,
+    academic_interests: enriched.academic_interests,
+    completed_subjects: enriched.completed_subjects,
+    expertise_subjects: enriched.expertise_subjects,
+    role: enriched.role || 'student',
+    email_verified: Boolean(enriched.email_verified),
+    created_at: enriched.created_at
   };
 }
 

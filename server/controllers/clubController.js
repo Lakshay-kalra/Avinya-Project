@@ -233,3 +233,58 @@ export function toggleClubJoin(req, res) {
     res.status(500).json({ success: false, message: 'Failed to update club membership.' });
   }
 }
+
+
+export function getClubCommunity(req, res) {
+  try {
+    const clubId = Number(req.params.id);
+    const announcements = db.prepare(`
+      SELECT ca.*, u.name as author_name, u.avatar as author_avatar
+      FROM club_announcements ca JOIN users u ON ca.user_id = u.id
+      WHERE ca.club_id = ? ORDER BY ca.created_at DESC
+    `).all(clubId);
+    const discussions = db.prepare(`
+      SELECT cd.*, u.name as author_name, u.avatar as author_avatar
+      FROM club_discussions cd JOIN users u ON cd.user_id = u.id
+      WHERE cd.club_id = ? ORDER BY cd.created_at DESC
+    `).all(clubId);
+    res.json({ success: true, data: { announcements, discussions } });
+  } catch {
+    res.status(500).json({ success: false, message: 'Failed to load club community.' });
+  }
+}
+
+export function postClubAnnouncement(req, res) {
+  try {
+    const clubId = Number(req.params.id);
+    const { title, content } = req.body;
+    if (!title?.trim() || !content?.trim()) return res.status(400).json({ success: false, message: 'Title and content required.' });
+    const r = db.prepare('INSERT INTO club_announcements (club_id, user_id, title, content) VALUES (?, ?, ?, ?)')
+      .run(clubId, req.user.id, title.trim(), content.trim());
+    const members = db.prepare('SELECT user_id FROM club_members WHERE club_id = ?').all(clubId);
+    const club = db.prepare('SELECT name FROM clubs WHERE id = ?').get(clubId);
+    members.forEach((m) => {
+      if (m.user_id !== req.user.id) {
+        db.prepare('INSERT INTO notifications (user_id, actor_id, type, message, reference_id, reference_type) VALUES (?, ?, ?, ?, ?, ?)')
+          .run(m.user_id, req.user.id, 'club_announcement', `${club?.name || 'Club'}: ${title.trim()}`, clubId, 'club');
+      }
+    });
+    const created = db.prepare('SELECT ca.*, u.name as author_name FROM club_announcements ca JOIN users u ON ca.user_id = u.id WHERE ca.id = ?').get(r.lastInsertRowid);
+    res.status(201).json({ success: true, data: created });
+  } catch {
+    res.status(500).json({ success: false, message: 'Failed to post announcement.' });
+  }
+}
+
+export function postClubDiscussion(req, res) {
+  try {
+    const clubId = Number(req.params.id);
+    const { content } = req.body;
+    if (!content?.trim()) return res.status(400).json({ success: false, message: 'Message cannot be empty.' });
+    const r = db.prepare('INSERT INTO club_discussions (club_id, user_id, content) VALUES (?, ?, ?)').run(clubId, req.user.id, content.trim());
+    const created = db.prepare('SELECT cd.*, u.name as author_name, u.avatar as author_avatar FROM club_discussions cd JOIN users u ON cd.user_id = u.id WHERE cd.id = ?').get(r.lastInsertRowid);
+    res.status(201).json({ success: true, data: created });
+  } catch {
+    res.status(500).json({ success: false, message: 'Failed to post discussion.' });
+  }
+}

@@ -82,6 +82,11 @@ export const api = {
   getUsers: (params = {}) => request(`/users${buildQuery(params)}`),
   getUserById: (id) => request(`/users/${id}`),
   updateProfile: (profileData) => request('/users/profile', { method: 'PUT', body: JSON.stringify(profileData) }),
+  blockUser: (id) => request(`/users/${id}/block`, { method: 'POST' }),
+  unblockUser: (id) => request(`/users/${id}/block`, { method: 'DELETE' }),
+  getBlockedUsers: () => request('/users/blocked/list'),
+  getFavouriteLocations: () => request('/users/favourites/locations'),
+  toggleFavouriteLocation: (building_id) => request('/users/favourites/locations', { method: 'POST', body: JSON.stringify({ building_id }) }),
 
   // Posts
   getPosts: (params = {}) => request(`/posts${buildQuery(params)}`),
@@ -109,13 +114,6 @@ export const api = {
   getNews: (params = {}) => request(`/news${buildQuery(params)}`),
   getNewsById: (id) => request(`/news/${id}`),
 
-  // Food
-  getFoodVenues: (params = {}) => request(`/food${buildQuery(params)}`),
-
-  // Reels
-  getReels: () => request('/reels'),
-  likeReel: (id) => request(`/reels/${id}/like`, { method: 'POST' }),
-
   // Friends & Connections
   getFriends: () => request('/friends'),
   sendFriendRequest: (targetUserId) => request('/friends/request', { method: 'POST', body: JSON.stringify({ targetUserId }) }),
@@ -134,11 +132,38 @@ export const api = {
   // Search
   searchAll: (q) => request(`/search?q=${encodeURIComponent(q)}`),
 
-  // Commute & Campus Mobility
-  getCommuteOverview: () => request('/commute/overview'),
-  getCommuteRides: () => request('/commute/rides'),
-  createCommuteRide: (data) => request('/commute/rides', { method: 'POST', body: JSON.stringify(data) }),
-  requestCommuteRide: (slug) => request(`/commute/rides/${slug}/request`, { method: 'POST' }),
-  getCommuteSchedule: () => request('/commute/schedule'),
-  addCommuteSchedule: (data) => request('/commute/schedule', { method: 'POST', body: JSON.stringify(data) }),
+  // Notifications Preferences
+  getNotificationPreferences: () => request('/notifications/preferences'),
+  updateNotificationPreferences: (prefs) => request('/notifications/preferences', { method: 'PUT', body: JSON.stringify(prefs) }),
+
+  // Clubs & Events Extensions
+  getClubCommunity: (id) => request(`/clubs/${id}/community`),
+  postClubAnnouncement: (id, data) => request(`/clubs/${id}/announcements`, { method: 'POST', body: JSON.stringify(data) }),
+  postClubDiscussion: (id, content) => request(`/clubs/${id}/discussions`, { method: 'POST', body: JSON.stringify({ content }) }),
+  toggleEventReminder: (id) => request(`/events/${id}/reminder`, { method: 'POST' }),
+
+  // UConnect Knowledge Ecosystem
+  getSubjects: (params = {}) => request(`/knowledge/subjects${buildQuery(params)}`),
+  getSubjectById: (id) => request(`/knowledge/subjects/${id}`),
+  toggleFollowSubject: (id) => request(`/knowledge/subjects/${id}/follow`, { method: 'POST' }),
+
+  getResources: (params = {}) => request(`/knowledge/resources${buildQuery(params)}`),
+  createResource: (data) => request('/knowledge/resources', { method: 'POST', body: JSON.stringify(data) }),
+  getResourceReviews: (id) => request(`/knowledge/resources/${id}/reviews`),
+  reviewResource: (id, data) => request(`/knowledge/resources/${id}/review`, { method: 'POST', body: JSON.stringify(data) }),
+  toggleResourceBookmark: (id) => request(`/knowledge/resources/${id}/bookmark`, { method: 'POST' }),
+
+  getSeniors: (params = {}) => request(`/knowledge/seniors${buildQuery(params)}`),
+  createGuidanceRequest: (data) => request('/knowledge/guidance-requests', { method: 'POST', body: JSON.stringify(data) }),
+
+  getDiscussions: (params = {}) => request(`/knowledge/discussions${buildQuery(params)}`),
+  createDiscussion: (data) => request('/knowledge/discussions', { method: 'POST', body: JSON.stringify(data) }),
+  toggleDiscussionUpvote: (id) => request(`/knowledge/discussions/${id}/upvote`, { method: 'POST' }),
+  toggleDiscussionBookmark: (id) => request(`/knowledge/discussions/${id}/bookmark`, { method: 'POST' }),
+  getDiscussionComments: (id) => request(`/knowledge/discussions/${id}/comments`),
+  addDiscussionComment: (id, data) => request(`/knowledge/discussions/${id}/comments`, { method: 'POST', body: JSON.stringify(data) }),
+
+  discoverAcademic: (params = {}) => request(`/knowledge/discover${buildQuery(params)}`),
+  getSavedItems: () => request('/knowledge/saved'),
+  reportContent: (data) => request('/knowledge/reports', { method: 'POST', body: JSON.stringify(data) }),
 };

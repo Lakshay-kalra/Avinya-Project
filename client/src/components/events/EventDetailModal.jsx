@@ -128,19 +128,31 @@ export default function EventDetailModal({ eventId, isOpen, onClose }) {
               </div>
             </div>
 
-            <button
-              onClick={handleToggleRsvp}
-              className={`btn btn-lg ${rsvpStatus === 'attending' ? 'btn-secondary' : 'btn-primary'}`}
-            >
-              {rsvpStatus === 'attending' ? (
-                <>
-                  <Check size={16} color="#10b981" />
-                  <span>RSVP Confirmed ({attendeesCount})</span>
-                </>
-              ) : (
-                <span>Confirm Attendance</span>
-              )}
-            </button>
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <button
+                onClick={handleToggleRsvp}
+                className={`btn btn-lg ${rsvpStatus === 'attending' ? 'btn-secondary' : 'btn-primary'}`}
+              >
+                {rsvpStatus === 'attending' ? (
+                  <>
+                    <Check size={16} color="#10b981" />
+                    <span>RSVP Confirmed ({attendeesCount})</span>
+                  </>
+                ) : (
+                  <span>Confirm Attendance</span>
+                )}
+              </button>
+              <button
+                onClick={async () => {
+                  if (!user) return openAuthModal('login');
+                  const res = await api.toggleEventReminder(event.id);
+                  if (res.success) showToast(res.data.reminder_set ? 'Event reminder added to Notifications!' : 'Reminder removed', 'success');
+                }}
+                className="btn btn-outline btn-lg"
+              >
+                Remind Me
+              </button>
+            </div>
           </div>
 
           {/* Description */}

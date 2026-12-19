@@ -170,3 +170,25 @@ export function toggleRsvp(req, res) {
     res.status(500).json({ success: false, message: 'Failed to update RSVP.' });
   }
 }
+
+
+export function toggleEventReminder(req, res) {
+  try {
+    const eventId = Number(req.params.id);
+    const userId = req.user.id;
+    const ev = db.prepare('SELECT * FROM events WHERE id = ?').get(eventId);
+    if (!ev) return res.status(404).json({ success: false, message: 'Event not found.' });
+
+    const existing = db.prepare('SELECT id FROM event_reminders WHERE event_id = ? AND user_id = ?').get(eventId, userId);
+    if (existing) {
+      db.prepare('DELETE FROM event_reminders WHERE id = ?').run(existing.id);
+      return res.json({ success: true, data: { reminder_set: false } });
+    }
+    db.prepare('INSERT INTO event_reminders (event_id, user_id, remind_at) VALUES (?, ?, ?)').run(eventId, userId, ev.event_date);
+    db.prepare('INSERT INTO notifications (user_id, actor_id, type, message, reference_id, reference_type) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(userId, userId, 'event_reminder', `Reminder set for ${ev.title} (${ev.event_date})`, eventId, 'event');
+    res.json({ success: true, data: { reminder_set: true } });
+  } catch {
+    res.status(500).json({ success: false, message: 'Failed to toggle event reminder.' });
+  }
+}
