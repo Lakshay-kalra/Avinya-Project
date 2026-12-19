@@ -1,7 +1,19 @@
-import React, { useMemo } from 'react';
-import { LogIn, LogOut, UserPlus, Compass } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion, MotionConfig } from 'framer-motion';
+import { LogIn, LogOut, UserPlus, Compass, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+import LandingSections from '../components/landing/LandingSections';
 import './LandingPage.css';
+
+const LANDING_NAV_ITEMS = [
+  { id: 'landing-home', label: 'Home' },
+  { id: 'explore-aviniq', label: 'About' },
+  { id: 'landing-features', label: 'Features' },
+  { id: 'landing-knowledge', label: 'Knowledge' },
+  { id: 'landing-campus', label: 'Campus' },
+  { id: 'landing-community', label: 'Community' },
+];
 
 /* Swap in your own SVG/PNG by adding imgSrc to any entry */
 const CROWD_CHARACTERS = [
@@ -248,8 +260,69 @@ function CrowdPersonSVG({ char }) {
   );
 }
 
-export default function LandingPage({ onNavigateHome, onNavigateLogin, onNavigateSignup }) {
+export default function LandingPage({ onNavigateHome, onNavigatePage, onNavigateLogin, onNavigateSignup }) {
   const { user, logout } = useAuth();
+  const { theme, setTheme } = useTheme();
+  const isDark = theme === 'dark';
+  const [activeNav, setActiveNav] = useState('landing-home');
+  const scrollLockUntilRef = useRef(0);
+  const navBtnRefs = useRef({});
+
+  useEffect(() => {
+    const visibleRatios = new Map();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (Date.now() < scrollLockUntilRef.current) return;
+        entries.forEach((entry) => {
+          visibleRatios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+        });
+        if (window.scrollY < 120) {
+          setActiveNav('landing-home');
+          return;
+        }
+        let bestId = null;
+        let bestRatio = 0;
+        LANDING_NAV_ITEMS.forEach(({ id }) => {
+          const ratio = visibleRatios.get(id) || 0;
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            bestId = id;
+          }
+        });
+        if (bestId && bestRatio > 0) {
+          setActiveNav(bestId);
+        }
+      },
+      { rootMargin: '-25% 0px -45% 0px', threshold: [0, 0.15, 0.35, 0.6] }
+    );
+
+    LANDING_NAV_ITEMS.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const btn = navBtnRefs.current[activeNav];
+    if (btn && btn.parentElement && btn.parentElement.scrollWidth > btn.parentElement.clientWidth) {
+      btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }, [activeNav]);
+
+  const handleNavClick = (id) => {
+    setActiveNav(id);
+    scrollLockUntilRef.current = Date.now() + 750;
+    if (id === 'landing-home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   const crowdWithMotion = useMemo(
     () =>
@@ -266,44 +339,82 @@ export default function LandingPage({ onNavigateHome, onNavigateLogin, onNavigat
   );
 
   return (
-    <div className="landing-page">
-      <header className="landing-header">
-        <div className="landing-brand">
-          <span className="landing-brand-badge">U</span>
-          <span>UCONNECT</span>
-        </div>
+    <MotionConfig reducedMotion="user">
+      <div className="landing-page">
+        <header className="landing-header">
+          <div className="landing-brand">
+            <span className="landing-brand-badge">A</span>
+            <span>AVINIQ</span>
+          </div>
 
-        <nav className="landing-auth-bar" aria-label="Account actions">
-          {user ? (
-            <>
-              <span style={{ fontSize: '13px', color: '#333333' }}>
-                Signed in as <strong style={{ color: '#000000' }}>{user.name}</strong>
-              </span>
-              <button type="button" className="landing-btn-primary" onClick={onNavigateHome}>
-                <span>Open Home</span>
-                <span className="landing-btn-arrow">
-                  <Compass size={14} />
+          <nav className="landing-pill-nav" aria-label="Landing page sections">
+            {LANDING_NAV_ITEMS.map((item) => {
+              const isActive = activeNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  ref={(el) => { navBtnRefs.current[item.id] = el; }}
+                  type="button"
+                  className={`landing-pill-item${isActive ? ' is-active' : ''}`}
+                  onClick={() => handleNavClick(item.id)}
+                  aria-current={isActive ? 'location' : undefined}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="landingNavPill"
+                      className="landing-pill-indicator"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.85 }}
+                    />
+                  )}
+                  <span className="landing-pill-label">{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <nav className="landing-auth-bar" aria-label="Account actions">
+            <button
+              type="button"
+              className="landing-btn-outline"
+              onClick={() => setTheme(isDark ? 'light' : 'dark')}
+              aria-label="Toggle theme"
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {isDark ? <Sun size={15} /> : <Moon size={15} />}
+              <span>{isDark ? 'Light' : 'Dark'}</span>
+            </button>
+            {user ? (
+              <>
+                <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+                  Signed in as <strong style={{ color: 'var(--text-primary)' }}>{user.name}</strong>
                 </span>
-              </button>
-              <button type="button" className="landing-btn-outline" onClick={logout}>
-                <LogOut size={15} /> Sign Out
-              </button>
-            </>
-          ) : (
-            <>
-              <button type="button" className="landing-btn-outline" onClick={onNavigateLogin}>
-                <LogIn size={15} /> Sign In
-              </button>
-              <button type="button" className="landing-btn-primary" onClick={onNavigateSignup}>
-                <span>Create Account</span>
-                <span className="landing-btn-arrow">
-                  <UserPlus size={14} />
-                </span>
-              </button>
-            </>
-          )}
-        </nav>
-      </header>
+                <button type="button" className="landing-btn-primary" onClick={onNavigateHome}>
+                  <span>Open Home</span>
+                  <span className="landing-btn-arrow">
+                    <Compass size={14} />
+                  </span>
+                </button>
+                <button type="button" className="landing-btn-outline" onClick={logout}>
+                  <LogOut size={15} /> Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <button type="button" className="landing-btn-outline" onClick={onNavigateLogin}>
+                  <LogIn size={15} /> Sign In
+                </button>
+                <button type="button" className="landing-btn-primary" onClick={onNavigateSignup}>
+                  <span>Create Account</span>
+                  <span className="landing-btn-arrow">
+                    <UserPlus size={14} />
+                  </span>
+                </button>
+              </>
+            )}
+          </nav>
+        </header>
+
+        <div id="landing-home" className="landing-hero-fold">
 
       <main className="landing-center">
         <h1 className="landing-title">
@@ -367,6 +478,14 @@ export default function LandingPage({ onNavigateHome, onNavigateLogin, onNavigat
           </div>
         ))}
       </div>
-    </div>
+      </div>
+
+      <LandingSections
+        onNavigatePage={onNavigatePage}
+        onNavigateLogin={onNavigateLogin}
+        onNavigateSignup={onNavigateSignup}
+      />
+      </div>
+    </MotionConfig>
   );
 }

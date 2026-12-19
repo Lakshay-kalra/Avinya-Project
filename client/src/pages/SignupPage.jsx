@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React from 'react';
 import AuthLayout from '@/components/auth/AuthLayout';
@@ -12,11 +12,11 @@ export default function SignupPage({
   const { showToast } = useToast();
 
   const handleSuccess = () => {
-    showToast('Registration successful! Welcome to the UConnect university network.', 'success');
+    showToast('Registration successful! Welcome to the AVINIQ university network.', 'success');
     if (onSignupSuccess) {
       onSignupSuccess();
     } else {
-      window.dispatchEvent(new CustomEvent('uconnect:navigate', { detail: 'home' }));
+      window.dispatchEvent(new CustomEvent('AVINIQ:navigate', { detail: 'home' }));
     }
   };
 
@@ -24,7 +24,7 @@ export default function SignupPage({
     if (onNavigateToLogin) {
       onNavigateToLogin();
     } else {
-      window.dispatchEvent(new CustomEvent('uconnect:navigate', { detail: 'login' }));
+      window.dispatchEvent(new CustomEvent('AVINIQ:navigate', { detail: 'login' }));
     }
   };
 
@@ -37,3 +37,4 @@ export default function SignupPage({
     </AuthLayout>
   );
 }
+

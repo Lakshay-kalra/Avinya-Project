@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { motion, MotionConfig } from 'framer-motion';
 import { 
   Compass, 
   Users, 
@@ -154,7 +155,7 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
               fontFamily: 'var(--font-heading)',
               fontSize: '20px',
               letterSpacing: '-0.05em'
-            }}>U</span>
+            }}>A</span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -162,10 +163,10 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
               fontFamily: 'var(--font-heading)',
               fontSize: '21px',
               fontWeight: '800',
-              letterSpacing: '-0.03em',
+              letterSpacing: '0.04em',
               color: 'var(--text-primary)'
             }}>
-              U<span style={{ color: 'var(--accent)' }}>Connect</span>
+              AVI<span style={{ color: 'var(--accent)' }}>NIQ</span>
             </span>
             <span style={{
               fontSize: '10px',
@@ -213,37 +214,77 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
       </div>
 
       {/* Desktop Main Navigation Links */}
-      <nav style={{ display: 'flex', alignItems: 'center', gap: '6px' }} className="desktop-nav-links">
-        {navLinks.map((item) => {
-          const Icon = item.icon;
-          const isActive = activePage === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => setActivePage(item.id)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '7px 16px',
-                borderRadius: 'var(--radius-full)',
-                border: isActive ? '1px solid #C90012' : '1px solid transparent',
-                background: isActive ? '#C90012' : 'transparent',
-                color: isActive ? '#FFFFFF' : 'var(--text-primary)',
-                fontWeight: isActive ? '700' : '500',
-                fontSize: '13.5px',
-                cursor: 'pointer',
-                transition: 'all 0.18s cubic-bezier(0.4, 0, 0.2, 1)',
-                position: 'relative'
-              }}
-              className="btn-nav"
-            >
-              <Icon size={17} color={isActive ? 'var(--accent)' : 'currentColor'} />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
+      <MotionConfig reducedMotion="user">
+        <nav
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            position: 'relative',
+            padding: '3px',
+            borderRadius: 'var(--radius-full)',
+          }}
+          className="desktop-nav-links"
+          aria-label="Primary application navigation"
+        >
+          {navLinks.map((item) => {
+            const Icon = item.icon;
+            const isActive = activePage === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActivePage(item.id)}
+                aria-current={isActive ? 'page' : undefined}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '7px 15px',
+                  borderRadius: 'var(--radius-full)',
+                  border: '1px solid transparent',
+                  background: 'transparent',
+                  color: isActive ? '#FFFFFF' : 'var(--text-primary)',
+                  fontWeight: isActive ? '700' : '500',
+                  fontSize: '13.5px',
+                  cursor: 'pointer',
+                  transition: 'color 0.2s ease, transform 0.16s ease',
+                  position: 'relative',
+                  whiteSpace: 'nowrap',
+                }}
+                className={`btn-nav${isActive ? ' is-active' : ''}`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="mainNavbarPill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.85 }}
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      borderRadius: 'var(--radius-full)',
+                      background: '#C90012',
+                      boxShadow: '0 2px 10px rgba(201, 0, 18, 0.28)',
+                      zIndex: 0,
+                    }}
+                  />
+                )}
+                <span
+                  style={{
+                    position: 'relative',
+                    zIndex: 1,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '7px',
+                  }}
+                >
+                  <Icon size={17} color="currentColor" />
+                  <span>{item.label}</span>
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+      </MotionConfig>
 
       {/* Right Controls: Theme, Notifications, User Menu */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -471,7 +512,7 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
                   marginBottom: '6px'
                 }}>
                   <p style={{ fontWeight: '700', fontSize: '15px', color: 'var(--text-primary)' }}>{user.name}</p>
-                  <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{user.student_id} • {user.branch}</p>
+                  <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{user.student_id} â€¢ {user.branch}</p>
                 </div>
 
                 <button
@@ -553,7 +594,7 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
                   className="btn-ghost"
                 >
                   <Info size={15} />
-                  <span>About UConnect</span>
+                  <span>About AVINIQ</span>
                 </button>
 
                 <button
@@ -638,3 +679,4 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
     </header>
   );
 }
+

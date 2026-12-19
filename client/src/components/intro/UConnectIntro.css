@@ -100,10 +100,10 @@
 .uconnect-intro__tagline {
   margin: 10px 0 0;
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: clamp(0.75rem, 1.4vw, 0.98rem);
+  font-size: clamp(0.68rem, 1.3vw, 0.94rem);
   font-weight: 600;
-  letter-spacing: 0.36em;
-  text-indent: 0.36em;
+  letter-spacing: clamp(0.18em, 0.8vw, 0.3em);
+  text-indent: clamp(0.18em, 0.8vw, 0.3em);
   color: #1b3668;
   text-transform: uppercase;
   opacity: 0;

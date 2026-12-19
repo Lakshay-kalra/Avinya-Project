@@ -106,7 +106,7 @@ export default function SignupForm({ onSwitchToLogin, onSuccess }) {
         semester: formData.semester,
         password: formData.password,
         otp: otpCode,
-        bio: "UConnect community member",
+        bio: "AVINIQ community member",
       });
       if (onSuccess) onSuccess();
     } catch (err) {
@@ -202,4 +202,5 @@ export default function SignupForm({ onSwitchToLogin, onSuccess }) {
     </div>
   );
 }
+
 

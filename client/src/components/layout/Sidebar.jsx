@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import Avatar from '../common/Avatar';
@@ -53,7 +53,7 @@ export default function Sidebar({ setActivePage }) {
           }}>
             <Sparkles size={20} />
           </div>
-          <h4 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '6px' }}>Join UConnect</h4>
+          <h4 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '6px' }}>Join AVINIQ</h4>
           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '14px' }}>Connect with your university community & stay updated.</p>
           <button onClick={() => openAuthModal('login')} className="btn btn-primary btn-sm" style={{ width: '100%' }}>
             Sign In / Register
@@ -65,13 +65,14 @@ export default function Sidebar({ setActivePage }) {
       <div style={{ padding: '0 8px', fontSize: '11px', color: 'var(--text-muted)', lineHeight: '1.8' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '6px' }}>
           <button onClick={() => setActivePage('about')} style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontSize: 'inherit' }}>About</button>
-          <span>•</span>
+          <span>â€¢</span>
           <button onClick={() => setActivePage('help')} style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontSize: 'inherit' }}>Help Center</button>
-          <span>•</span>
+          <span>â€¢</span>
           <button onClick={() => setActivePage('copyright')} style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontSize: 'inherit' }}>Privacy & Terms</button>
         </div>
-        <p>© 2026 UConnect Platform Inc. Built for Universities.</p>
+        <p>Â© 2026 AVINIQ Platform Inc. Built for Universities.</p>
       </div>
     </aside>
   );
 }
+

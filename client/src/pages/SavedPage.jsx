@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Bookmark, ExternalLink, MessageSquare, FileText } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -27,7 +27,7 @@ export default function SavedPage({ onNavigate }) {
         <Bookmark size={36} color="var(--primary)" style={{ margin: '0 auto 12px' }} />
         <h2>Sign in to view your Saved items</h2>
         <p style={{ color: 'var(--text-secondary)', margin: '8px 0 18px' }}>
-          Bookmark posts, academic resources, and discussions across UConnect.
+          Bookmark posts, academic resources, and discussions across AVINIQ.
         </p>
         <button className="btn btn-primary" onClick={() => openAuthModal('login')}>Sign In</button>
       </div>
@@ -69,7 +69,7 @@ export default function SavedPage({ onNavigate }) {
 
       {(tab === 'all' || tab === 'resources') && saved.resources.map((r) => (
         <div key={`res-${r.id}`} className="card" style={{ padding: '18px' }}>
-          <span className="badge badge-accent">{r.subject_name} · Resource</span>
+          <span className="badge badge-accent">{r.subject_name} Â· Resource</span>
           <h3 style={{ fontSize: '16px', fontWeight: '700', marginTop: '8px' }}>{r.title}</h3>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '6px 0' }}>{r.description}</p>
           {r.url && (
@@ -97,3 +97,4 @@ export default function SavedPage({ onNavigate }) {
     </div>
   );
 }
+

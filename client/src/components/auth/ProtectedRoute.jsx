@@ -15,7 +15,7 @@ export default function ProtectedRoute({ children, fallback }) {
             <GraduationCap className="w-6 h-6 text-red-500 animate-pulse" />
           </div>
         </div>
-        <h4 className="text-base font-bold text-white tracking-wide mb-1">UConnect</h4>
+        <h4 className="text-base font-bold text-white tracking-wide mb-1">AVINIQ</h4>
         <p className="text-xs text-zinc-400 font-medium">Verifying campus session...</p>
       </div>
     );
@@ -28,4 +28,5 @@ export default function ProtectedRoute({ children, fallback }) {
 
   return children;
 }
+
 

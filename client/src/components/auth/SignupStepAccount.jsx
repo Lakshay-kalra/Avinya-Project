@@ -20,7 +20,7 @@ export default function SignupStepAccount({ formData, updateFormData, onNext, er
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="mb-4">
-        <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Create your UConnect account</h3>
+        <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Create your AVINIQ account</h3>
         <p className="text-xs sm:text-sm text-zinc-400">Join your university community.</p>
       </div>
 
@@ -159,4 +159,5 @@ export default function SignupStepAccount({ formData, updateFormData, onNext, er
     </form>
   );
 }
+
 

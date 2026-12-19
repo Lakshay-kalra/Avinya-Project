@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import {
   BookOpen, FolderKanban, GraduationCap, MessageSquare, Search,
   Star, Bookmark, Flag, ThumbsUp, Send, Plus, ExternalLink, Check, ArrowLeft, Layers
@@ -256,7 +256,7 @@ export default function KnowledgePage({ onSelectUser, onMessageUser }) {
       <div className="card" style={{ padding: '24px' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px', marginBottom: '18px' }}>
           <div>
-            <h1 style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-primary)' }}>UConnect Knowledge</h1>
+            <h1 style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-primary)' }}>AVINIQ Knowledge</h1>
             <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', marginTop: '4px' }}>
               Curriculum-aware subjects, peer-verified study materials, senior mentorship, and academic discussions.
             </p>
@@ -419,7 +419,7 @@ export default function KnowledgePage({ onSelectUser, onMessageUser }) {
                 </div>
                 <h3 style={{ fontSize: '16px', fontWeight: '700' }}>{r.title}</h3>
                 <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                  {r.subject_code} · {r.subject_name} {r.topic ? `· ${r.topic}` : ''}
+                  {r.subject_code} Â· {r.subject_name} {r.topic ? `Â· ${r.topic}` : ''}
                 </div>
                 <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: '1.45' }}>{r.description}</p>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Shared by {r.contributor_name}</div>
@@ -456,7 +456,7 @@ export default function KnowledgePage({ onSelectUser, onMessageUser }) {
                     <span className="badge badge-accent" style={{ fontSize: '10px' }}>Senior</span>
                     {s.is_verified_student && <span className="badge badge-secondary" style={{ fontSize: '10px' }}>Verified</span>}
                   </div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{s.branch} · {s.semester || s.year}</div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{s.branch} Â· {s.semester || s.year}</div>
                 </div>
               </div>
               <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', lineHeight: '1.45' }}>{s.bio}</p>
@@ -466,7 +466,7 @@ export default function KnowledgePage({ onSelectUser, onMessageUser }) {
                 ))}
               </div>
               <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                {s.resources_count} Resources · {s.discussions_count} Discussions
+                {s.resources_count} Resources Â· {s.discussions_count} Discussions
               </div>
               <button className="btn btn-primary btn-sm" style={{ marginTop: 'auto' }} onClick={() => { if (requireAuth()) setGuidanceModal(s); }}>
                 <Send size={13} /> Request Guidance
@@ -586,7 +586,7 @@ export default function KnowledgePage({ onSelectUser, onMessageUser }) {
         <form onSubmit={handleCreateResource} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <select required value={resForm.subject_id} onChange={(e) => setResForm((p) => ({ ...p, subject_id: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
             <option value="">Select Subject...</option>
-            {subjects.map((s) => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
+            {subjects.map((s) => <option key={s.id} value={s.id}>{s.code} â€” {s.name}</option>)}
           </select>
           <select value={resForm.resource_type} onChange={(e) => setResForm((p) => ({ ...p, resource_type: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
             {RESOURCE_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
@@ -600,7 +600,7 @@ export default function KnowledgePage({ onSelectUser, onMessageUser }) {
         </form>
       </Modal>
 
-      <Modal isOpen={!!reviewModal} onClose={() => setReviewModal(null)} title={`Reviews — ${reviewModal?.title || ''}`} maxWidth="520px">
+      <Modal isOpen={!!reviewModal} onClose={() => setReviewModal(null)} title={`Reviews â€” ${reviewModal?.title || ''}`} maxWidth="520px">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <form onSubmit={handleSubmitReview} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <select value={reviewInput.rating} onChange={(e) => setReviewInput((p) => ({ ...p, rating: Number(e.target.value) }))} style={{ padding: '8px', borderRadius: '8px', border: '1px solid var(--border)' }}>
@@ -611,7 +611,7 @@ export default function KnowledgePage({ onSelectUser, onMessageUser }) {
           </form>
           {reviewsList.map((rev) => (
             <div key={rev.id} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
-              <strong>{rev.reviewer_name}</strong> · {rev.rating}/5
+              <strong>{rev.reviewer_name}</strong> Â· {rev.rating}/5
               <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginTop: '4px' }}>{rev.review_text}</p>
             </div>
           ))}
@@ -623,7 +623,7 @@ export default function KnowledgePage({ onSelectUser, onMessageUser }) {
           <input required placeholder="Discussion Title" value={discForm.title} onChange={(e) => setDiscForm((p) => ({ ...p, title: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }} />
           <select value={discForm.subject_id} onChange={(e) => setDiscForm((p) => ({ ...p, subject_id: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
             <option value="">General / No Specific Subject</option>
-            {subjects.map((s) => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
+            {subjects.map((s) => <option key={s.id} value={s.id}>{s.code} â€” {s.name}</option>)}
           </select>
           <input placeholder="Topic (e.g. Normalization, SQL Joins)" value={discForm.topic} onChange={(e) => setDiscForm((p) => ({ ...p, topic: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }} />
           <textarea required rows={4} placeholder="Share study tips, questions, or exam strategies..." value={discForm.body} onChange={(e) => setDiscForm((p) => ({ ...p, body: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }} />
@@ -642,3 +642,4 @@ export default function KnowledgePage({ onSelectUser, onMessageUser }) {
     </div>
   );
 }
+

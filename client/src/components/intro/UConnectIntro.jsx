@@ -30,7 +30,7 @@ export default function UConnectIntro({ onComplete }) {
     <div
       className={`uconnect-intro ${exiting ? 'uconnect-intro--exiting' : ''}`}
       role="dialog"
-      aria-label="UConnect opening animation"
+      aria-label="AVINIQ opening animation"
     >
       <div className="uconnect-intro__stage">
         <img
@@ -49,8 +49,8 @@ export default function UConnectIntro({ onComplete }) {
       </div>
 
       <div className="uconnect-intro__brand">
-        <h1 className="uconnect-intro__logo">UCONNECT</h1>
-        <p className="uconnect-intro__tagline">CAMPUS SOCIAL MEDIA</p>
+        <h1 className="uconnect-intro__logo">AVINIQ</h1>
+        <p className="uconnect-intro__tagline">INTELLIGENT ECOSYSTEM</p>
       </div>
 
       <button type="button" className="uconnect-intro__skip" onClick={finish}>

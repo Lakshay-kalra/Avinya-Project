@@ -20,12 +20,12 @@ export default function AuthModal() {
   }, [authModalMode]);
 
   const handleLoginSuccess = () => {
-    showToast('Welcome back to UConnect!', 'success');
+    showToast('Welcome back to AVINIQ!', 'success');
     closeAuthModal();
   };
 
   const handleSignupSuccess = () => {
-    showToast('Registration complete! Welcome to UConnect.', 'success');
+    showToast('Registration complete! Welcome to AVINIQ.', 'success');
     closeAuthModal();
   };
 
@@ -34,7 +34,7 @@ export default function AuthModal() {
       <Modal
         isOpen={isAuthModalOpen && !isForgotOpen}
         onClose={closeAuthModal}
-        title={mode === 'login' ? 'Sign In to UConnect' : 'Join the Campus Network'}
+        title={mode === 'login' ? 'Sign In to AVINIQ' : 'Join the Campus Network'}
         maxWidth={mode === 'login' ? 'min(94vw, 640px)' : 'min(96vw, 920px)'}
       >
         <div className="p-2 sm:p-4 md:p-6 relative overflow-hidden rounded-2xl">
@@ -76,4 +76,5 @@ export default function AuthModal() {
     </>
   );
 }
+
 

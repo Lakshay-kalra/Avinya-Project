@@ -158,7 +158,7 @@ export default function LoginForm({ onSwitchToSignup, onForgotPassword, onSucces
             onClick={onSwitchToSignup}
             className="text-[#C90012] hover:text-[#A8000D] font-bold transition-colors inline-flex items-center gap-1 cursor-pointer"
           >
-            Create your UConnect account â†’
+            Create your AVINIQ account â†’
           </button>
         </p>
       </div>
@@ -187,4 +187,5 @@ export default function LoginForm({ onSwitchToSignup, onForgotPassword, onSucces
     </div>
   );
 }
+
 

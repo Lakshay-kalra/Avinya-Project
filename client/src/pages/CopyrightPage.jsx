@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { ShieldCheck, Lock, FileText, CheckCircle2 } from 'lucide-react';
 
 export default function CopyrightPage() {
@@ -10,7 +10,7 @@ export default function CopyrightPage() {
           <h1 style={{ fontSize: '26px', fontWeight: '800' }}>Copyright, Terms & Campus Guidelines</h1>
         </div>
         <p style={{ fontSize: '14.5px', color: 'var(--text-secondary)', marginBottom: '28px' }}>
-          Policies governing student conduct, intellectual property, and community guidelines on UConnect.
+          Policies governing student conduct, intellectual property, and community guidelines on AVINIQ.
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', color: 'var(--text-secondary)', fontSize: '14px', lineHeight: '1.7' }}>
@@ -19,7 +19,7 @@ export default function CopyrightPage() {
               1. Community Guidelines & Code of Conduct
             </h3>
             <p>
-              UConnect is dedicated to maintaining a safe, inclusive, and professional environment for all university students, faculty, and campus organizations. Harassment, hate speech, plagiarism, and unauthorized commercial solicitation will result in account suspension.
+              AVINIQ is dedicated to maintaining a safe, inclusive, and professional environment for all university students, faculty, and campus organizations. Harassment, hate speech, plagiarism, and unauthorized commercial solicitation will result in account suspension.
             </p>
           </section>
 
@@ -28,7 +28,7 @@ export default function CopyrightPage() {
               2. Intellectual Property & Student Work
             </h3>
             <p>
-              Students retain 100% intellectual property ownership of all project repositories, research papers, design mockups, audio tracks, and hackathon prototypes shared on UConnect.
+              Students retain 100% intellectual property ownership of all project repositories, research papers, design mockups, audio tracks, and hackathon prototypes shared on AVINIQ.
             </p>
           </section>
 
@@ -50,7 +50,7 @@ export default function CopyrightPage() {
             fontSize: '13px'
           }}>
             <p style={{ color: 'var(--text-primary)', fontWeight: '600' }}>
-              © 2026 UConnect Platform • All Rights Reserved
+              Â© 2026 AVINIQ Platform â€¢ All Rights Reserved
             </p>
             <p style={{ color: 'var(--text-muted)' }}>
               Version 1.0.0 (Spring 2026 Campus Release). Built with React & Node.js.
@@ -61,3 +61,4 @@ export default function CopyrightPage() {
     </div>
   );
 }
+

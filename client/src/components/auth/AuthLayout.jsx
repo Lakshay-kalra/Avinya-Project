@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import { motion } from "framer-motion";
 import { SplineScene } from "@/components/ui/spline";
 import { Spotlight } from "@/components/ui/spotlight";
@@ -39,7 +39,7 @@ export default function AuthLayout({ children }) {
                 className="text-2xl sm:text-3xl font-black tracking-tight text-[#FFFFFF] flex items-center gap-1.5"
                 style={{ fontFamily: "var(--font-heading)" }}
               >
-                U<span className="text-[#C90012]">Connect</span>
+                AVI<span className="text-[#C90012]">NIQ</span>
                 <span className="w-2.5 h-2.5 rounded-full bg-[#C90012] animate-pulse" />
               </span>
             </div>
@@ -108,9 +108,10 @@ export default function AuthLayout({ children }) {
       </div>
 
       <footer className="relative z-10 py-3 text-center text-[11px] text-[#5B615C] border-t border-[#C90012]/10">
-        Â© 2026 UConnect Platform Inc. Built exclusively for university students & clubs.
+        Â© 2026 AVINIQ Platform Inc. Built exclusively for university students & clubs.
       </footer>
     </div>
   );
 }
+
 

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Sparkles, Shield, Users, Layers, Zap, GraduationCap } from 'lucide-react';
 
 export default function AboutPage() {
@@ -18,7 +18,7 @@ export default function AboutPage() {
           marginBottom: '16px'
         }}>
           <Sparkles size={15} />
-          <span>ABOUT UCONNECT</span>
+          <span>ABOUT AVINIQ</span>
         </div>
 
         <h1 style={{ fontSize: '32px', fontWeight: '900', marginBottom: '14px', lineHeight: '1.2' }}>
@@ -26,7 +26,7 @@ export default function AboutPage() {
         </h1>
 
         <p style={{ fontSize: '16px', color: 'var(--text-secondary)', lineHeight: '1.7', marginBottom: '28px', maxWidth: '850px' }}>
-          <strong>UConnect</strong> bridges the gap between campus academics, student clubs, hackathons, and day-to-day social connection. Combining the networking power of LinkedIn, the visual community feel of Instagram, and the club ecosystem of university portals, UConnect is tailored specifically for modern university ecosystems.
+          <strong>AVINIQ</strong> bridges the gap between campus academics, student clubs, hackathons, and day-to-day social connection. Combining the networking power of LinkedIn, the visual community feel of Instagram, and the club ecosystem of university portals, AVINIQ is tailored specifically for modern university ecosystems.
         </p>
 
         {/* Value Pillars */}
@@ -59,3 +59,4 @@ export default function AboutPage() {
     </div>
   );
 }
+

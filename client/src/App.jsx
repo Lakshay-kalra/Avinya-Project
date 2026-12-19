@@ -66,14 +66,24 @@ import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
+const VALID_APP_PAGES = new Set([
+  'home', 'knowledge', 'clubs', 'events', 'map', 'news', 'messages', 'saved',
+  'explore', 'friends', 'notifications', 'profile', 'search', 'about', 'help',
+  'copyright', 'login', 'signup', 'verify', 'landing'
+]);
+
+function getUrlForPage(page) {
+  if (['login', 'signup', 'verify'].includes(page)) return `/${page}`;
+  if (page === 'home' || page === 'landing') return '/';
+  return `/#${page}`;
+}
+
 function getInitialPage() {
   if (typeof window === 'undefined') return 'landing';
-  const path = window.location.pathname.replace(/^\/+/, '');
-  if (path === 'login') return 'login';
-  if (path === 'signup') return 'signup';
-  if (path === 'verify') return 'verify';
   const hash = window.location.hash.replace(/^[#/]+/, '');
-  if (hash === 'login' || hash === 'signup' || hash === 'verify') return hash;
+  if (hash && VALID_APP_PAGES.has(hash)) return hash;
+  const path = window.location.pathname.replace(/^\/+/, '');
+  if (path && VALID_APP_PAGES.has(path)) return path;
   return 'landing';
 }
 
@@ -105,21 +115,23 @@ function AppContent() {
     { dependencies: [activePage], scope: mainContentRef }
   );
 
+  const navigateToPage = (page) => {
+    if (!page) return;
+    if (page === 'profile') setSelectedUserForProfile(null);
+    setActivePage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const targetUrl = getUrlForPage(page);
+    const currentUrl = `${window.location.pathname}${window.location.hash}`;
+    if (currentUrl !== targetUrl) {
+      window.history.pushState(null, '', targetUrl);
+    }
+  };
+
   // Handle URL history state & navigation events
   useEffect(() => {
     const handleNavEvent = (e) => {
       if (e.detail) {
-        if (e.detail === 'profile') setSelectedUserForProfile(null);
-        setActivePage(e.detail);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-
-        if (['login', 'signup', 'verify'].includes(e.detail)) {
-          window.history.pushState(null, '', `/${e.detail}`);
-        } else if (e.detail === 'home') {
-          window.history.pushState(null, '', '/');
-        } else {
-          window.history.pushState(null, '', `#${e.detail}`);
-        }
+        navigateToPage(e.detail);
       }
     };
 
@@ -175,6 +187,12 @@ function AppContent() {
             onNavigateHome={() => {
               setActivePage('home');
               window.history.pushState(null, '', '/');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onNavigatePage={(page) => {
+              setActivePage(page);
+              window.history.pushState(null, '', page === 'home' ? '/' : `#${page}`);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onNavigateLogin={() => {
               setActivePage('login');
@@ -247,11 +265,7 @@ function AppContent() {
       {/* Top Fixed Sticky Navbar */}
       <Navbar
         activePage={activePage}
-        setActivePage={(page) => {
-          if (page === 'profile') setSelectedUserForProfile(null);
-          setActivePage(page);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        setActivePage={navigateToPage}
         onOpenSearch={handleOpenSearch}
       />
 
@@ -344,7 +358,7 @@ function AppContent() {
 
         {activePage === 'notifications' && <NotificationsPage />}
 
-        {activePage === 'saved' && <SavedPage onNavigate={setActivePage} />}
+        {activePage === 'saved' && <SavedPage onNavigate={navigateToPage} />}
 
         {activePage === 'profile' && (
           <ProfilePage
@@ -400,21 +414,13 @@ function AppContent() {
 
       {/* Persistent Bottom-Left Circular Navigation */}
       <BottomLeftCircularNav
-        onNavigate={(page) => {
-          if (page === 'profile') setSelectedUserForProfile(null);
-          setActivePage(page);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        onNavigate={navigateToPage}
       />
 
       {/* Mobile Floating Bottom Bar */}
       <MobileNav
         activePage={activePage}
-        setActivePage={(page) => {
-          if (page === 'profile') setSelectedUserForProfile(null);
-          setActivePage(page);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        setActivePage={navigateToPage}
       />
     </div>
     );
