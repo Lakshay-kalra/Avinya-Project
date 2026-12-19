@@ -31,6 +31,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { api } from '../../services/api';
 import Avatar from '../common/Avatar';
+import AviniqLogo from '../common/AviniqLogo';
 
 export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
   const { user, logout, quickLoginAs, openAuthModal } = useAuth();
@@ -40,6 +41,7 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
   const [isThemeOpen, setIsThemeOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -131,56 +133,15 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '12px',
             cursor: 'pointer',
             userSelect: 'none'
           }}
         >
-          {/* Custom Glowing Crest Logo */}
-          <div style={{
-            width: '38px',
-            height: '38px',
-            borderRadius: '10px',
-            background: '#C90012',
-            border: '1px solid #C90012',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 2px 10px rgba(201, 0, 18, 0.22)',
-            position: 'relative'
-          }}>
-            <span style={{
-              color: '#FFFFFF',
-              fontWeight: '900',
-              fontFamily: 'var(--font-heading)',
-              fontSize: '20px',
-              letterSpacing: '-0.05em'
-            }}>A</span>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{
-              fontFamily: 'var(--font-heading)',
-              fontSize: '21px',
-              fontWeight: '800',
-              letterSpacing: '0.04em',
-              color: 'var(--text-primary)'
-            }}>
-              AVI<span style={{ color: 'var(--accent)' }}>NIQ</span>
-            </span>
-            <span style={{
-              fontSize: '10px',
-              fontWeight: '600',
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              color: 'var(--text-muted)',
-              marginTop: '-4px'
-            }}>Campus Social</span>
-          </div>
+          <AviniqLogo size="sm" tone="auto" showTagline={true} hideTaglineOnMobile={true} />
         </div>
 
         {/* Global Search Bar */}
-        <form onSubmit={handleSearchSubmit} style={{ display: 'flex', alignItems: 'center' }}>
+        <form onSubmit={handleSearchSubmit} className="desktop-search-form" style={{ display: 'flex', alignItems: 'center' }}>
           <div style={{
             display: 'flex',
             alignItems: 'center',
@@ -675,7 +636,94 @@ export default function Navbar({ activePage, setActivePage, onOpenSearch }) {
             <span>Sign In</span>
           </button>
         )}
+
+        <button
+          type="button"
+          className="btn-icon btn-secondary navbar-hamburger-btn"
+          onClick={() => setIsMobileMenuOpen((v) => !v)}
+          aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={isMobileMenuOpen}
+          style={{
+            width: '38px',
+            height: '38px',
+            borderRadius: '50%',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer'
+          }}
+        >
+          {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+        </button>
       </div>
+
+      {isMobileMenuOpen && (
+        <div className="navbar-mobile-drawer" role="dialog" aria-label="Mobile navigation drawer">
+          <form
+            onSubmit={(e) => {
+              handleSearchSubmit(e);
+              setIsMobileMenuOpen(false);
+            }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              background: 'var(--bg-input)',
+              border: '1px solid var(--border-color)',
+              borderRadius: 'var(--radius-full)',
+              padding: '8px 14px'
+            }}
+          >
+            <Search size={16} color="var(--text-muted)" />
+            <input
+              type="text"
+              placeholder="Search students, clubs, events..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: 'var(--text-primary)',
+                outline: 'none',
+                fontSize: '14px',
+                width: '100%'
+              }}
+            />
+          </form>
+
+          <nav className="navbar-mobile-drawer__grid" aria-label="Mobile routes">
+            {navLinks.map((item) => {
+              const Icon = item.icon;
+              const isActive = activePage === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActivePage(item.id);
+                    setIsMobileMenuOpen(false);
+                  }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    padding: '10px 14px',
+                    borderRadius: '12px',
+                    border: isActive ? '1px solid #C90012' : '1px solid var(--border-color)',
+                    background: isActive ? '#C90012' : 'var(--bg-input)',
+                    color: isActive ? '#FFFFFF' : 'var(--text-primary)',
+                    fontWeight: isActive ? '700' : '500',
+                    fontSize: '13.5px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <Icon size={17} color="currentColor" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      )}
     </header>
   );
 }

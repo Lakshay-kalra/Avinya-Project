@@ -1,0 +1,146 @@
+.aviniq-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.aviniq-logo__mark {
+  display: block;
+  flex-shrink: 0;
+}
+
+.aviniq-logo__text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.aviniq-logo__wordmark {
+  font-family: 'Outfit', var(--font-heading), system-ui, -apple-system, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 0.96;
+  color: #182334;
+  white-space: nowrap;
+}
+
+.aviniq-logo__tagline {
+  font-family: 'Outfit', var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  line-height: 1.1;
+  color: #2c3b52;
+  margin-top: 3px;
+  white-space: nowrap;
+}
+
+/* Automatic theme adaptation */
+[data-theme='dark'] .aviniq-logo--auto .aviniq-logo__wordmark {
+  color: #ffffff;
+}
+
+[data-theme='dark'] .aviniq-logo--auto .aviniq-logo__tagline {
+  color: #cbd5e1;
+}
+
+/* Explicit dark-surface override */
+.aviniq-logo--dark .aviniq-logo__wordmark {
+  color: #ffffff;
+}
+
+.aviniq-logo--dark .aviniq-logo__tagline {
+  color: #cbd5e1;
+}
+
+/* Explicit light-surface override */
+.aviniq-logo--light .aviniq-logo__wordmark {
+  color: #182334;
+}
+
+.aviniq-logo--light .aviniq-logo__tagline {
+  color: #2c3b52;
+}
+
+/* Size presets */
+.aviniq-logo--xs {
+  gap: 8px;
+}
+.aviniq-logo--xs .aviniq-logo__mark {
+  width: 28px;
+  height: 24px;
+}
+.aviniq-logo--xs .aviniq-logo__wordmark {
+  font-size: 16px;
+}
+.aviniq-logo--xs .aviniq-logo__tagline {
+  font-size: 7px;
+  letter-spacing: 0.18em;
+  margin-top: 2px;
+}
+
+.aviniq-logo--sm {
+  gap: 10px;
+}
+.aviniq-logo--sm .aviniq-logo__mark {
+  width: 36px;
+  height: 31px;
+}
+.aviniq-logo--sm .aviniq-logo__wordmark {
+  font-size: 19px;
+}
+.aviniq-logo--sm .aviniq-logo__tagline {
+  font-size: 7.5px;
+  letter-spacing: 0.2em;
+  margin-top: 2px;
+}
+
+.aviniq-logo--md {
+  gap: 12px;
+}
+.aviniq-logo--md .aviniq-logo__mark {
+  width: 48px;
+  height: 41px;
+}
+.aviniq-logo--md .aviniq-logo__wordmark {
+  font-size: 25px;
+}
+.aviniq-logo--md .aviniq-logo__tagline {
+  font-size: 9px;
+  letter-spacing: 0.23em;
+  margin-top: 3px;
+}
+
+.aviniq-logo--lg {
+  gap: 16px;
+}
+.aviniq-logo--lg .aviniq-logo__mark {
+  width: clamp(54px, 7vw, 76px);
+  height: auto;
+}
+.aviniq-logo--lg .aviniq-logo__wordmark {
+  font-size: clamp(28px, 4vw, 42px);
+}
+.aviniq-logo--lg .aviniq-logo__tagline {
+  font-size: clamp(9.5px, 1.1vw, 13px);
+  letter-spacing: 0.25em;
+  margin-top: 4px;
+}
+
+@media (max-width: 640px) {
+  .aviniq-logo--hide-tagline-mobile .aviniq-logo__tagline {
+    display: none;
+  }
+  .aviniq-logo--sm .aviniq-logo__mark {
+    width: 30px;
+    height: 26px;
+  }
+  .aviniq-logo--sm .aviniq-logo__wordmark {
+    font-size: 16px;
+  }
+}

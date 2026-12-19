@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { db } from '../config/db.js';
+import { isMysqlConfigured, insertUserInMysql } from '../config/mysql.js';
 import { JWT_SECRET } from '../middleware/auth.js';
 import { generateAndSaveOTP, verifyEmailOTP, isEmailVerified } from '../services/otpService.js';
 import { enrichUserAcademic } from '../utils/academic.js';
@@ -178,7 +179,7 @@ export function verifyOTP(req, res) {
  * POST /api/auth/register
  * Multi-step student registration
  */
-export function register(req, res) {
+export async function register(req, res) {
   try {
     const studentName = (req.body.name || req.body.full_name || req.body.fullName || '').trim();
     const studentRoll = (req.body.roll_number || req.body.student_id || req.body.rollNumber || req.body.studentId || '').toUpperCase().trim();
@@ -269,6 +270,10 @@ export function register(req, res) {
     const defaultAvatar = avatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(studentName)}`;
     const defaultCover = 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&q=80';
 
+    const defaultSkills = skills || ['Student', 'Campus'];
+    const defaultInterests = interests || ['Tech', 'Networking', 'Campus Life'];
+    const defaultBio = bio || 'AVINIQ community member';
+
     const insertUser = db.prepare(`
       INSERT INTO users (
         name, email, password_hash, student_id, roll_number,
@@ -289,22 +294,62 @@ export function register(req, res) {
       studentBranch,
       studentYear,
       studentSemester || null,
-      bio || 'UConnect community member',
+      defaultBio,
       defaultAvatar,
       defaultCover,
-      JSON.stringify(skills || ['Student', 'Campus']),
-      JSON.stringify(interests || ['Tech', 'Networking', 'Campus Life']),
+      JSON.stringify(defaultSkills),
+      JSON.stringify(defaultInterests),
       'student'
     ]);
 
+    if (!result || result.changes < 1) {
+      throw new Error('User INSERT failed to persist in local database.');
+    }
+
     const createdRecord = db.prepare('SELECT * FROM users WHERE LOWER(email) = ?').get(uEmail);
+    if (!createdRecord) {
+      throw new Error('User record could not be verified after INSERT.');
+    }
+
+    if (isMysqlConfigured()) {
+      try {
+        await insertUserInMysql({
+          name: studentName,
+          email: uEmail,
+          password_hash,
+          student_id: studentRoll,
+          roll_number: studentRoll,
+          personal_email: pEmail || null,
+          phone_number: phone || null,
+          branch: studentBranch,
+          year: studentYear,
+          semester: studentSemester || null,
+          bio: defaultBio,
+          avatar: defaultAvatar,
+          cover_image: defaultCover,
+          skills: defaultSkills,
+          interests: defaultInterests,
+          role: 'student',
+          email_verified: 1,
+        });
+      } catch (mysqlErr) {
+        // Keep SQLite and MySQL consistent if MySQL insert fails
+        db.prepare('DELETE FROM users WHERE id = ?').run(createdRecord.id);
+        console.error('MySQL register INSERT error:', mysqlErr.code || mysqlErr.message);
+        return res.status(500).json({
+          success: false,
+          message: `Failed to save user in MySQL (${process.env.DB_NAME}): ${mysqlErr.code || mysqlErr.message}`
+        });
+      }
+    }
+
     const user = formatUserResponse(createdRecord);
 
     const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
 
     res.status(201).json({
       success: true,
-      message: 'Account created successfully! Welcome to UConnect.',
+      message: 'Account created successfully! Welcome to AVINIQ.',
       data: { user, token }
     });
   } catch (error) {

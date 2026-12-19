@@ -186,6 +186,17 @@ button, input, textarea, select {
   font-size: inherit;
 }
 
+select option {
+  background-color: var(--card);
+  color: var(--text-primary);
+}
+
+[data-theme='dark'] select,
+[data-theme='dark'] input,
+[data-theme='dark'] textarea {
+  color-scheme: dark;
+}
+
 ::selection {
   background-color: var(--primary);
   color: #ffffff;
@@ -1547,5 +1558,265 @@ button, input, textarea, select {
 
   .hero-event-banner__inner {
     padding: 22px 20px;
+  }
+}
+
+/* ========================================================
+   COMPLETE RESPONSIVE OPTIMIZATIONS (320px — 1920px+)
+   ======================================================== */
+html,
+body,
+#root,
+.app-container {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.layout-content,
+.main-layout > *,
+.home-columns > * {
+  min-width: 0;
+}
+
+/* Navbar Responsive */
+.navbar-hamburger-btn {
+  display: none;
+}
+
+.navbar-mobile-drawer {
+  position: fixed;
+  top: var(--navbar-height);
+  left: 0;
+  right: 0;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.25);
+  z-index: 790;
+  padding: 14px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100dvh - var(--navbar-height));
+  overflow-y: auto;
+}
+
+.navbar-mobile-drawer__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 1360px) {
+  .search-input-wrapper {
+    width: 175px !important;
+  }
+  .desktop-nav-links .btn-nav {
+    padding: 6px 11px !important;
+    font-size: 12.5px !important;
+    gap: 6px !important;
+  }
+}
+
+@media (max-width: 1080px) {
+  .desktop-nav-links {
+    display: none !important;
+  }
+  .navbar-hamburger-btn {
+    display: inline-flex !important;
+  }
+  .search-input-wrapper {
+    width: 210px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .glass-nav {
+    padding: 0 12px !important;
+  }
+  .desktop-search-form {
+    display: none !important;
+  }
+  .mobile-bottom-nav {
+    padding: 0 4px !important;
+  }
+  .mobile-bottom-nav button {
+    padding: 5px 5px !important;
+    font-size: 10px !important;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 374px) {
+  .navbar-mobile-drawer__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ChatWindow Responsive */
+.chat-shell {
+  display: flex;
+  height: calc(100vh - var(--navbar-height) - 70px);
+  min-height: 520px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.chat-sidebar {
+  width: 320px;
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-secondary);
+  flex-shrink: 0;
+}
+
+.chat-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-card);
+}
+
+.chat-mobile-back {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .chat-shell {
+    height: calc(100dvh - var(--navbar-height) - var(--mobile-nav-height) - 28px);
+    min-height: 420px;
+  }
+  .chat-sidebar {
+    width: 100%;
+    border-right: none;
+  }
+  .chat-shell.is-chat-open .chat-sidebar {
+    display: none;
+  }
+  .chat-shell:not(.is-chat-open) .chat-panel {
+    display: none;
+  }
+  .chat-mobile-back {
+    display: inline-flex;
+  }
+}
+
+/* Campus Map Responsive */
+.campus-map-shell {
+  position: relative;
+  height: calc(100vh - var(--navbar-height));
+  width: 100%;
+  overflow: hidden;
+}
+
+.campus-map-top {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 1000;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.campus-map-search {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.campus-map-filters {
+  display: flex;
+  gap: 6px;
+  background: #ffffff;
+  padding: 4px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.campus-map-locate {
+  position: absolute;
+  bottom: 24px;
+  right: 20px;
+  z-index: 1000;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 24px;
+  border: 0;
+  background: #C90012;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.campus-map-locate.has-sheet {
+  bottom: 236px;
+}
+
+.campus-map-wayfinding {
+  position: absolute;
+  bottom: 24px;
+  left: 20px;
+  z-index: 1000;
+  background: #ffffff;
+  color: #111111;
+  padding: 12px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  max-width: calc(100% - 40px);
+}
+
+.campus-map-wayfinding.has-sheet {
+  bottom: 236px;
+}
+
+@media (max-width: 900px) {
+  .campus-map-shell {
+    height: calc(100dvh - var(--navbar-height) - var(--mobile-nav-height));
+  }
+}
+
+@media (max-width: 640px) {
+  .campus-map-top {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    gap: 8px;
+  }
+  .campus-map-wayfinding {
+    left: 10px;
+    right: 10px;
+    bottom: 12px;
+    max-width: none;
+    padding: 10px;
+  }
+  .campus-map-wayfinding.has-sheet {
+    bottom: 210px;
+  }
+  .campus-map-wayfinding-row {
+    flex-wrap: wrap;
+  }
+  .campus-map-wayfinding-row select {
+    flex: 1 1 120px;
+    min-width: 0;
+  }
+  .campus-map-locate {
+    right: 10px;
+    bottom: 112px;
+    height: 40px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+  .campus-map-locate.has-sheet {
+    bottom: 312px;
   }
 }

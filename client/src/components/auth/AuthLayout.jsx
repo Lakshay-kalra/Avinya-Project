@@ -2,7 +2,8 @@ import React from "react";
 import { motion } from "framer-motion";
 import { SplineScene } from "@/components/ui/spline";
 import { Spotlight } from "@/components/ui/spotlight";
-import { Sparkles, ShieldCheck, Users, Zap, GraduationCap } from "lucide-react";
+import { Sparkles, ShieldCheck, Users, Zap } from "lucide-react";
+import AviniqLogo from "@/components/common/AviniqLogo";
 
 export default function AuthLayout({ children }) {
   return (
@@ -31,17 +32,8 @@ export default function AuthLayout({ children }) {
           className="w-full max-w-[620px] lg:max-w-[700px] xl:max-w-[760px] flex flex-col justify-center py-4"
         >
           <div className="mb-6 sm:mb-8">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#171717] to-[#171717] border border-[#C90012]/35 flex items-center justify-center shadow-lg shadow-black/40">
-                <GraduationCap className="w-6 h-6 text-[#C90012]" />
-              </div>
-              <span
-                className="text-2xl sm:text-3xl font-black tracking-tight text-[#FFFFFF] flex items-center gap-1.5"
-                style={{ fontFamily: "var(--font-heading)" }}
-              >
-                AVI<span className="text-[#C90012]">NIQ</span>
-                <span className="w-2.5 h-2.5 rounded-full bg-[#C90012] animate-pulse" />
-              </span>
+            <div className="mb-2.5">
+              <AviniqLogo size="md" tone="dark" showTagline={true} />
             </div>
             <p className="text-xs sm:text-sm text-[#CCCCCC] font-medium tracking-wide">
               Your campus. Your community. Your connection.

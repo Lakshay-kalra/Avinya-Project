@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
 import { initDatabase } from './config/db.js';
+import { testMysqlConnection } from './config/mysql.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 import authRoutes from './routes/authRoutes.js';
@@ -59,8 +60,14 @@ app.get('/api/health', (req, res) => {
 // Centralized Error Handler
 app.use(errorHandler);
 
-const server = app.listen(PORT, '0.0.0.0', () => {
-  console.log(`🚀 UConnect Server is running on http://localhost:${PORT}`);
+const server = app.listen(PORT, '0.0.0.0', async () => {
+  console.log(`🚀 AVINIQ Server is running on http://localhost:${PORT}`);
+  const mysqlStatus = await testMysqlConnection();
+  if (mysqlStatus.connected) {
+    console.log(`🗄️  MySQL connected: ${mysqlStatus.database}`);
+  } else {
+    console.warn(`⚠️  MySQL sync inactive: ${mysqlStatus.reason}`);
+  }
 });
 
 // Avoid keep-alive race conditions with proxy (Vite / reverse proxy)

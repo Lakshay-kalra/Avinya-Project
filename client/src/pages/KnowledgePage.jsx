@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BookOpen, FolderKanban, GraduationCap, MessageSquare, Search,
   Star, Bookmark, Flag, ThumbsUp, Send, Plus, ExternalLink, Check, ArrowLeft, Layers
@@ -584,34 +584,34 @@ export default function KnowledgePage({ onSelectUser, onMessageUser }) {
       {/* MODALS */}
       <Modal isOpen={isAddResourceOpen} onClose={() => setIsAddResourceOpen(false)} title="Add Academic Resource" maxWidth="520px">
         <form onSubmit={handleCreateResource} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <select required value={resForm.subject_id} onChange={(e) => setResForm((p) => ({ ...p, subject_id: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+          <select className="form-select" required value={resForm.subject_id} onChange={(e) => setResForm((p) => ({ ...p, subject_id: e.target.value }))}>
             <option value="">Select Subject...</option>
-            {subjects.map((s) => <option key={s.id} value={s.id}>{s.code} â€” {s.name}</option>)}
+            {subjects.map((s) => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
           </select>
-          <select value={resForm.resource_type} onChange={(e) => setResForm((p) => ({ ...p, resource_type: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+          <select className="form-select" value={resForm.resource_type} onChange={(e) => setResForm((p) => ({ ...p, resource_type: e.target.value }))}>
             {RESOURCE_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
           </select>
-          <input required placeholder="Resource Title" value={resForm.title} onChange={(e) => setResForm((p) => ({ ...p, title: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }} />
-          <input placeholder="Unit / Topic (e.g. Normalization)" value={resForm.topic} onChange={(e) => setResForm((p) => ({ ...p, topic: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }} />
-          <textarea required rows={3} placeholder="Brief description..." value={resForm.description} onChange={(e) => setResForm((p) => ({ ...p, description: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }} />
-          <input placeholder="External Link (https://...)" value={resForm.url} onChange={(e) => setResForm((p) => ({ ...p, url: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }} />
-          <input type="file" accept=".pdf,.txt,.md,.png,.jpg,.jpeg" onChange={handleFilePick} />
+          <input className="form-input" required placeholder="Resource Title" value={resForm.title} onChange={(e) => setResForm((p) => ({ ...p, title: e.target.value }))} />
+          <input className="form-input" placeholder="Unit / Topic (e.g. Normalization)" value={resForm.topic} onChange={(e) => setResForm((p) => ({ ...p, topic: e.target.value }))} />
+          <textarea className="form-textarea" required rows={3} placeholder="Brief description..." value={resForm.description} onChange={(e) => setResForm((p) => ({ ...p, description: e.target.value }))} />
+          <input className="form-input" placeholder="External Link (https://...)" value={resForm.url} onChange={(e) => setResForm((p) => ({ ...p, url: e.target.value }))} />
+          <input className="form-input" type="file" accept=".pdf,.txt,.md,.png,.jpg,.jpeg" onChange={handleFilePick} style={{ padding: '8px 12px' }} />
           <button type="submit" className="btn btn-primary">Publish Resource</button>
         </form>
       </Modal>
 
-      <Modal isOpen={!!reviewModal} onClose={() => setReviewModal(null)} title={`Reviews â€” ${reviewModal?.title || ''}`} maxWidth="520px">
+      <Modal isOpen={!!reviewModal} onClose={() => setReviewModal(null)} title={`Reviews — ${reviewModal?.title || ''}`} maxWidth="520px">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <form onSubmit={handleSubmitReview} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <select value={reviewInput.rating} onChange={(e) => setReviewInput((p) => ({ ...p, rating: Number(e.target.value) }))} style={{ padding: '8px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+            <select className="form-select" value={reviewInput.rating} onChange={(e) => setReviewInput((p) => ({ ...p, rating: Number(e.target.value) }))}>
               {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} Stars</option>)}
             </select>
-            <textarea rows={2} placeholder="Write a helpful review..." value={reviewInput.review_text} onChange={(e) => setReviewInput((p) => ({ ...p, review_text: e.target.value }))} style={{ padding: '8px', borderRadius: '8px', border: '1px solid var(--border)' }} />
+            <textarea className="form-textarea" rows={2} placeholder="Write a helpful review..." value={reviewInput.review_text} onChange={(e) => setReviewInput((p) => ({ ...p, review_text: e.target.value }))} />
             <button type="submit" className="btn btn-primary btn-sm">Submit Review</button>
           </form>
           {reviewsList.map((rev) => (
             <div key={rev.id} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
-              <strong>{rev.reviewer_name}</strong> Â· {rev.rating}/5
+              <strong>{rev.reviewer_name}</strong> · {rev.rating}/5
               <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginTop: '4px' }}>{rev.review_text}</p>
             </div>
           ))}
@@ -620,22 +620,22 @@ export default function KnowledgePage({ onSelectUser, onMessageUser }) {
 
       <Modal isOpen={isAddDiscOpen} onClose={() => setIsAddDiscOpen(false)} title="Start Academic Discussion" maxWidth="520px">
         <form onSubmit={handleCreateDiscussion} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <input required placeholder="Discussion Title" value={discForm.title} onChange={(e) => setDiscForm((p) => ({ ...p, title: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }} />
-          <select value={discForm.subject_id} onChange={(e) => setDiscForm((p) => ({ ...p, subject_id: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+          <input className="form-input" required placeholder="Discussion Title" value={discForm.title} onChange={(e) => setDiscForm((p) => ({ ...p, title: e.target.value }))} />
+          <select className="form-select" value={discForm.subject_id} onChange={(e) => setDiscForm((p) => ({ ...p, subject_id: e.target.value }))}>
             <option value="">General / No Specific Subject</option>
-            {subjects.map((s) => <option key={s.id} value={s.id}>{s.code} â€” {s.name}</option>)}
+            {subjects.map((s) => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
           </select>
-          <input placeholder="Topic (e.g. Normalization, SQL Joins)" value={discForm.topic} onChange={(e) => setDiscForm((p) => ({ ...p, topic: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }} />
-          <textarea required rows={4} placeholder="Share study tips, questions, or exam strategies..." value={discForm.body} onChange={(e) => setDiscForm((p) => ({ ...p, body: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }} />
-          <input placeholder="Optional Attachment Link (https://...)" value={discForm.attachment_url} onChange={(e) => setDiscForm((p) => ({ ...p, attachment_url: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }} />
+          <input className="form-input" placeholder="Topic (e.g. Normalization, SQL Joins)" value={discForm.topic} onChange={(e) => setDiscForm((p) => ({ ...p, topic: e.target.value }))} />
+          <textarea className="form-textarea" required rows={4} placeholder="Share study tips, questions, or exam strategies..." value={discForm.body} onChange={(e) => setDiscForm((p) => ({ ...p, body: e.target.value }))} />
+          <input className="form-input" placeholder="Optional Attachment Link (https://...)" value={discForm.attachment_url} onChange={(e) => setDiscForm((p) => ({ ...p, attachment_url: e.target.value }))} />
           <button type="submit" className="btn btn-primary">Post Discussion</button>
         </form>
       </Modal>
 
       <Modal isOpen={!!guidanceModal} onClose={() => setGuidanceModal(null)} title={`Request Guidance from ${guidanceModal?.name || ''}`} maxWidth="460px">
         <form onSubmit={handleSendGuidance} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <input placeholder="Subject / Topic (e.g. DBMS Prep, Electives)" value={guidanceForm.topic} onChange={(e) => setGuidanceForm((p) => ({ ...p, topic: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }} />
-          <textarea required rows={3} placeholder="Write your message (this opens in Direct Messages)..." value={guidanceForm.message} onChange={(e) => setGuidanceForm((p) => ({ ...p, message: e.target.value }))} style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--border)' }} />
+          <input className="form-input" placeholder="Subject / Topic (e.g. DBMS Prep, Electives)" value={guidanceForm.topic} onChange={(e) => setGuidanceForm((p) => ({ ...p, topic: e.target.value }))} />
+          <textarea className="form-textarea" required rows={3} placeholder="Write your message (this opens in Direct Messages)..." value={guidanceForm.message} onChange={(e) => setGuidanceForm((p) => ({ ...p, message: e.target.value }))} />
           <button type="submit" className="btn btn-primary">Send via Direct Messages</button>
         </form>
       </Modal>

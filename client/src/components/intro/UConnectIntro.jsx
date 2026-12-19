@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import AviniqLogo from '../common/AviniqLogo';
 import './UConnectIntro.css';
 
 const HANDS_IMG = '/hands-connection.jpg';
@@ -49,8 +50,7 @@ export default function UConnectIntro({ onComplete }) {
       </div>
 
       <div className="uconnect-intro__brand">
-        <h1 className="uconnect-intro__logo">AVINIQ</h1>
-        <p className="uconnect-intro__tagline">INTELLIGENT ECOSYSTEM</p>
+        <AviniqLogo size="lg" tone="light" showTagline={true} />
       </div>
 
       <button type="button" className="uconnect-intro__skip" onClick={finish}>

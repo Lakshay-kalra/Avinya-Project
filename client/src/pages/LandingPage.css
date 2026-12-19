@@ -108,6 +108,40 @@
   }
 }
 
+@media (max-width: 640px) {
+  .landing-header {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .landing-auth-bar {
+    gap: 6px;
+  }
+  .landing-btn-outline {
+    padding: 7px 11px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .landing-btn-primary {
+    padding: 6px 8px 6px 13px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .landing-btn-arrow {
+    width: 22px;
+    height: 22px;
+  }
+  .landing-pill-item {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  .landing-auth-bar button[aria-label="Toggle theme"] span {
+    display: none;
+  }
+}
+
 .landing-brand {
   display: flex;
   align-items: center;

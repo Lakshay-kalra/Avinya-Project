@@ -2,8 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { ArrowRight, BookOpen, Youtube, FileText, Users, Calendar, MapPin, Newspaper, Layers } from 'lucide-react';
+import { ArrowRight, BookOpen, Video, FileText, Users, Calendar, MapPin, Newspaper, Layers } from 'lucide-react';
 import { api } from '../../services/api';
+import AviniqLogo from '../common/AviniqLogo';
 import './LandingSections.css';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -331,7 +332,7 @@ export default function LandingSections({ onNavigatePage, onNavigateLogin, onNav
                 {displayResources.map((r) => (
                   <div key={r.id} className="lp-resource-card">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#C90012', fontWeight: '700' }}>
-                      {r.resource_type === 'youtube_playlist' ? <Youtube size={14} /> : r.resource_type === 'pdf_notes' ? <FileText size={14} /> : <BookOpen size={14} />}
+                      {r.resource_type === 'youtube_playlist' ? <Video size={14} /> : r.resource_type === 'pdf_notes' ? <FileText size={14} /> : <BookOpen size={14} />}
                       <span>{r.resource_type.replace('_', ' ')}</span>
                     </div>
                     <div style={{ fontWeight: '700', fontSize: '13.5px', marginTop: '6px' }}>{r.title}</div>
@@ -512,11 +513,8 @@ export default function LandingSections({ onNavigatePage, onNavigateLogin, onNav
       <footer className="lp-footer">
         <div className="lp-footer-inner">
           <div>
-            <div style={{ fontWeight: '900', fontSize: '20px', letterSpacing: '0.1em' }}>AVINIQ</div>
-            <div style={{ fontSize: '11px', letterSpacing: '0.24em', color: '#C90012', marginTop: '4px', fontWeight: '700' }}>
-              INTELLIGENT ECOSYSTEM
-            </div>
-            <p style={{ fontSize: '13px', color: '#AAAAAA', maxWidth: '42ch', marginTop: '12px', lineHeight: '1.55' }}>
+            <AviniqLogo size="md" tone="auto" showTagline={true} />
+            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', maxWidth: '42ch', marginTop: '12px', lineHeight: '1.55' }}>
               Connecting students, knowledge and opportunities to create a smarter campus community.
             </p>
           </div>

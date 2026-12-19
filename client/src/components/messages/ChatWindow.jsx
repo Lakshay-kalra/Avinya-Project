@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, User, MessageSquare, Search } from 'lucide-react';
+import { Send, User, MessageSquare, Search, ArrowLeft } from 'lucide-react';
 import Avatar from '../common/Avatar';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -15,6 +15,7 @@ export default function ChatWindow({ initialContactId }) {
   const [inputText, setInputText] = useState('');
   const [searchFilter, setSearchFilter] = useState('');
   const [loading, setLoading] = useState(true);
+  const [mobileShowChat, setMobileShowChat] = useState(Boolean(initialContactId));
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
@@ -117,25 +118,10 @@ export default function ChatWindow({ initialContactId }) {
 
   return (
     <div
-      className="card animate-fade-in"
-      style={{
-        display: 'flex',
-        height: 'calc(100vh - var(--navbar-height) - 70px)',
-        minHeight: '520px',
-        overflow: 'hidden',
-        border: '1px solid var(--border-color)',
-        borderRadius: 'var(--radius-lg)'
-      }}
+      className={`card animate-fade-in chat-shell${mobileShowChat && selectedContact ? ' is-chat-open' : ''}`}
     >
       {/* Left Contacts Sidebar */}
-      <div style={{
-        width: '320px',
-        borderRight: '1px solid var(--border-color)',
-        display: 'flex',
-        flexDirection: 'column',
-        backgroundColor: 'var(--bg-secondary)',
-        flexShrink: 0
-      }}>
+      <div className="chat-sidebar">
         {/* Contacts Header */}
         <div style={{ padding: '16px', borderBottom: '1px solid var(--border-color)' }}>
           <h3 style={{ fontSize: '17px', fontWeight: '800', marginBottom: '10px' }}>Messages</h3>
@@ -178,7 +164,10 @@ export default function ChatWindow({ initialContactId }) {
               return (
                 <div
                   key={contact.id}
-                  onClick={() => setSelectedContact(contact)}
+                  onClick={() => {
+                    setSelectedContact(contact);
+                    setMobileShowChat(true);
+                  }}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -230,19 +219,29 @@ export default function ChatWindow({ initialContactId }) {
       </div>
 
       {/* Right Chat Area */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-primary)' }}>
+      <div className="chat-panel" style={{ backgroundColor: 'var(--bg-primary)' }}>
         {selectedContact ? (
           <>
             {/* Chat Top Bar */}
             <div style={{
-              padding: '14px 20px',
+              padding: '14px 16px',
               borderBottom: '1px solid var(--border-color)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              backgroundColor: 'var(--bg-secondary)'
+              backgroundColor: 'var(--bg-secondary)',
+              gap: '10px'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                <button
+                  type="button"
+                  className="btn-icon btn-secondary chat-mobile-back"
+                  onClick={() => setMobileShowChat(false)}
+                  aria-label="Back to conversations"
+                  style={{ width: '34px', height: '34px', borderRadius: '50%', flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <ArrowLeft size={16} />
+                </button>
                 <Avatar src={selectedContact.avatar} name={selectedContact.name} size={40} isOnline={true} />
                 <div>
                   <h4 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)' }}>

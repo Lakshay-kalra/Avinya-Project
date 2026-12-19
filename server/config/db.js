@@ -24,6 +24,7 @@ function persist() {
     fs.writeFileSync(dbPath, buffer);
   } catch (err) {
     console.error('Error persisting SQLite DB to disk:', err);
+    throw err;
   }
 }
 
@@ -95,10 +96,11 @@ export const db = {
         stmt.bind(params);
         stmt.step();
         stmt.free();
+        const changes = sqlDb.getRowsModified();
         persist();
         const lastIdRes = sqlDb.exec('SELECT last_insert_rowid() as id');
         const lastInsertRowid = lastIdRes[0]?.values[0]?.[0] || 0;
-        return { lastInsertRowid, changes: 1 };
+        return { lastInsertRowid, changes };
       }
     };
   }

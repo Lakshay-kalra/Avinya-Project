@@ -1,4 +1,4 @@
-﻿// src/pages/CampusMap.jsx
+// src/pages/CampusMap.jsx
 import React, { useState, useEffect } from "react";
 import {
   MapContainer,
@@ -115,11 +115,11 @@ export default function CampusMap({ onNavigate }) {
   );
 
   return (
-    <div style={{ position: "relative", height: "calc(100vh - 76px)", width: "100%" }}>
+    <div className="campus-map-shell">
       {/* Top Floating Controls */}
-      <div style={{ position: "absolute", top: 16, left: 16, right: 16, zIndex: 1000, display: "flex", flexWrap: "wrap", gap: 10 }}>
+      <div className="campus-map-top">
         {/* Search */}
-        <div style={{ position: "relative", flex: 1, minWidth: 260 }}>
+        <div className="campus-map-search">
           <input
             type="text"
             placeholder="Search buildings or halls (e.g. Pierre Hall)..."
@@ -144,7 +144,7 @@ export default function CampusMap({ onNavigate }) {
         </div>
 
         {/* Category Filters */}
-        <div style={{ display: "flex", gap: 6, background: "#fff", padding: 4, borderRadius: 8, boxShadow: "0 4px 12px rgba(0,0,0,0.15)" }}>
+        <div className="campus-map-filters">
           {["all", "academic", "hostel", "food"].map((type) => (
             <button
               key={type}
@@ -205,28 +205,16 @@ export default function CampusMap({ onNavigate }) {
 
       {/* Locate Me Floating Action Button */}
       <button
+        type="button"
         onClick={handleLocateMe}
-        style={{
-          position: "absolute",
-          bottom: selectedBuilding ? 240 : 24,
-          right: 20,
-          zIndex: 1000,
-          height: 48,
-          padding: "0 16px",
-          borderRadius: 24,
-          border: 0,
-          background: "#C90012",
-          color: "#fff",
-          fontWeight: 700,
-          boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
-        }}
+        className={`campus-map-locate${selectedBuilding ? ' has-sheet' : ''}`}
       >
         ðŸ“ Locate Me
       </button>
 
       {/* Wayfinding Drawer */}
-      <div style={{ position: "absolute", bottom: selectedBuilding ? 240 : 24, left: 20, zIndex: 1000, background: "#fff", padding: 12, borderRadius: 8, boxShadow: "0 4px 12px rgba(0,0,0,0.2)" }}>
-        <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+      <div className={`campus-map-wayfinding${selectedBuilding ? ' has-sheet' : ''}`}>
+        <div className="campus-map-wayfinding-row" style={{ display: "flex", gap: 8, marginBottom: 8 }}>
           <select value={routeFrom} onChange={(e) => setRouteFrom(e.target.value)} style={{ padding: 6, borderRadius: 4, border: "1px solid #ccc" }}>
             <option value="">Select Origin...</option>
             {Object.entries(GRAPH_NODES)

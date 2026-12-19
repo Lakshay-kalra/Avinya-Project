@@ -1,5 +1,6 @@
-﻿import React from 'react';
+import React from 'react';
 import { Sparkles, Shield, Users, Layers, Zap, GraduationCap } from 'lucide-react';
+import AviniqLogo from '../components/common/AviniqLogo';
 
 export default function AboutPage() {
   return (
@@ -19,6 +20,10 @@ export default function AboutPage() {
         }}>
           <Sparkles size={15} />
           <span>ABOUT AVINIQ</span>
+        </div>
+
+        <div style={{ marginBottom: '18px' }}>
+          <AviniqLogo size="md" tone="auto" showTagline={true} />
         </div>
 
         <h1 style={{ fontSize: '32px', fontWeight: '900', marginBottom: '14px', lineHeight: '1.2' }}>

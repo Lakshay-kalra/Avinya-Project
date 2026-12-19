@@ -3,6 +3,7 @@ import { motion, MotionConfig } from 'framer-motion';
 import { LogIn, LogOut, UserPlus, Compass, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import AviniqLogo from '../components/common/AviniqLogo';
 import LandingSections from '../components/landing/LandingSections';
 import './LandingPage.css';
 
@@ -343,8 +344,7 @@ export default function LandingPage({ onNavigateHome, onNavigatePage, onNavigate
       <div className="landing-page">
         <header className="landing-header">
           <div className="landing-brand">
-            <span className="landing-brand-badge">A</span>
-            <span>AVINIQ</span>
+            <AviniqLogo size="sm" tone="auto" showTagline={true} hideTaglineOnMobile={true} />
           </div>
 
           <nav className="landing-pill-nav" aria-label="Landing page sections">

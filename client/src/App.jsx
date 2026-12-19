@@ -10,6 +10,7 @@ import AuthModal from './components/auth/AuthModal';
 import NewsModal from './components/feed/NewsModal';
 import HeroEventBanner from './components/feed/HeroEventBanner';
 import UConnectIntro from './components/intro/UConnectIntro';
+import AviniqLogo from './components/common/AviniqLogo';
 
 gsap.registerPlugin(useGSAP);
 
@@ -51,7 +52,10 @@ function PageLoader() {
       }}
       aria-busy="true"
     >
-      <div style={{ width: '38%', height: '20px', borderRadius: '6px', background: 'var(--surface)' }} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', opacity: 0.85 }}>
+        <AviniqLogo size="xs" variant="mark" />
+        <div style={{ width: '38%', height: '16px', borderRadius: '6px', background: 'var(--surface)' }} />
+      </div>
       <div style={{ width: '72%', height: '14px', borderRadius: '6px', background: 'var(--surface)' }} />
       <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '16px', marginTop: '8px' }}>
         <div style={{ height: '160px', borderRadius: '10px', background: 'var(--surface)' }} />

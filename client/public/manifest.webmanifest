@@ -1,0 +1,17 @@
+{
+  "name": "AVINIQ — Intelligent Ecosystem",
+  "short_name": "AVINIQ",
+  "description": "University-exclusive student social networking and academic collaboration ecosystem.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#C90012",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
